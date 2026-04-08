@@ -1,0 +1,1506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PocketEngineer — Usage Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════════════════════
+   RESET & TOKENS
+   ═══════════════════════════════════════════════════════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#06060b;--bg2:#0a0a12;
+  --surface:rgba(16,16,26,.82);--surface-solid:#10101a;
+  --surface-2:rgba(24,24,42,.72);--surface-3:rgba(34,34,62,.6);
+  --glass:rgba(18,18,30,.55);--glass-border:rgba(201,168,76,.12);
+  --gold:#c9a84c;--gold-dim:#8a6e2f;--gold-bright:#f0d060;--gold-glow:rgba(201,168,76,.35);
+  --text:#eae8e4;--text-dim:#a0a0a8;--text-muted:#5e5e70;
+  --border:rgba(255,255,255,.06);--border-hover:rgba(201,168,76,.3);
+  --red:#ff5c5c;--green:#50e06a;--blue:#5eaaff;--purple:#b88cff;--cyan:#5cf0e8;
+  --sidebar-w:270px;--radius:12px;--radius-lg:20px;
+  --ease:cubic-bezier(.22,1,.36,1);
+  --shadow-gold:0 0 40px rgba(201,168,76,.08),0 0 80px rgba(201,168,76,.04);
+  --shadow-card:0 4px 24px rgba(0,0,0,.4),0 1px 4px rgba(0,0,0,.3);
+}
+html{scroll-behavior:smooth;scrollbar-width:thin;scrollbar-color:var(--gold-dim) var(--bg)}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:var(--gold-dim);border-radius:3px}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.75;font-size:15px;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:var(--gold);text-decoration:none;transition:color .2s}a:hover{color:var(--gold-bright)}
+::selection{background:rgba(201,168,76,.25);color:#fff}
+h1,h2,h3,h4{font-weight:700;line-height:1.25;color:#fff;letter-spacing:-.01em}
+h2{font-size:2rem;margin-bottom:1.5rem;position:relative;display:inline-block}
+h2::after{content:'';position:absolute;bottom:-6px;left:0;width:60px;height:3px;background:linear-gradient(90deg,var(--gold),transparent);border-radius:2px}
+h3{font-size:1.2rem;margin:2rem 0 .75rem;color:var(--gold);letter-spacing:.02em}
+h4{font-size:1rem;margin:1.25rem 0 .5rem;color:var(--text)}
+p{margin-bottom:.85rem;color:var(--text-dim)}
+ul,ol{margin:0 0 1rem 1.5rem;color:var(--text-dim)}li{margin-bottom:.4rem}
+li strong,p strong{color:var(--text)}
+code{font-family:'JetBrains Mono',monospace;font-size:.85em;background:rgba(201,168,76,.08);padding:2px 8px;border-radius:6px;color:var(--gold-bright);border:1px solid rgba(201,168,76,.1)}
+hr{border:none;height:1px;background:linear-gradient(90deg,transparent,var(--border),transparent);margin:2.5rem 0}
+
+/* ═══════════════════════════════════════════════════════════════
+   ANIMATED BACKGROUND
+   ═══════════════════════════════════════════════════════════════ */
+#bg-canvas{position:fixed;inset:0;z-index:0;pointer-events:none}
+.grain{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.03;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* ═══════════════════════════════════════════════════════════════
+   SIDEBAR — glassmorphism
+   ═══════════════════════════════════════════════════════════════ */
+.sidebar{position:fixed;top:0;left:0;width:var(--sidebar-w);height:100vh;background:rgba(8,8,16,.92);backdrop-filter:blur(24px) saturate(1.3);-webkit-backdrop-filter:blur(24px) saturate(1.3);border-right:1px solid var(--border);overflow-y:auto;z-index:100;padding:0;transition:transform .4s var(--ease)}
+.sidebar-logo{padding:2rem 1.5rem 1.5rem;text-align:center}
+.sidebar-logo h1{font-size:1rem;color:var(--gold);letter-spacing:2px;text-transform:uppercase;font-weight:800}
+.sidebar-logo .sub{display:block;font-size:.6rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:3px;margin-top:4px}
+.sidebar-logo::after{content:'';display:block;margin:1.25rem auto 0;width:40px;height:1px;background:linear-gradient(90deg,transparent,var(--gold-dim),transparent)}
+.sidebar nav{padding:1rem 0}
+.sidebar nav a{display:flex;align-items:center;gap:10px;padding:9px 1.5rem;font-size:.82rem;color:var(--text-muted);transition:all .25s var(--ease);border-left:2px solid transparent;letter-spacing:.01em;position:relative;overflow:hidden}
+.sidebar nav a::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(201,168,76,.06),transparent);opacity:0;transition:opacity .25s}
+.sidebar nav a:hover{color:var(--gold-bright);text-decoration:none}.sidebar nav a:hover::before{opacity:1}
+.sidebar nav a.active{color:var(--gold);border-left-color:var(--gold);font-weight:600}.sidebar nav a.active::before{opacity:1}
+.sidebar nav a .nav-num{font-family:'JetBrains Mono',monospace;font-size:.65rem;color:var(--text-muted);min-width:20px;opacity:.5}
+.sidebar nav a.active .nav-num{color:var(--gold);opacity:1}
+
+/* ═══════════════════════════════════════════════════════════════
+   MAIN CONTENT
+   ═══════════════════════════════════════════════════════════════ */
+.main{margin-left:var(--sidebar-w);min-height:100vh;position:relative;z-index:2}
+section{padding:4rem 4rem 3rem;max-width:1020px;margin:0 auto}
+.section-divider{height:1px;background:linear-gradient(90deg,transparent,var(--border),var(--glass-border),var(--border),transparent);max-width:1020px;margin:0 auto}
+
+/* ═══════════════════════════════════════════════════════════════
+   REVEAL ANIMATIONS
+   ═══════════════════════════════════════════════════════════════ */
+.reveal{opacity:0;transform:translateY(30px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
+.reveal.visible{opacity:1;transform:translateY(0)}
+.reveal-delay-1{transition-delay:.1s}.reveal-delay-2{transition-delay:.2s}.reveal-delay-3{transition-delay:.3s}
+
+/* ═══════════════════════════════════════════════════════════════
+   HERO — cinematic
+   ═══════════════════════════════════════════════════════════════ */
+.hero{text-align:center;padding:8rem 3rem 6rem!important;max-width:100%!important;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:-50%;left:50%;transform:translateX(-50%);width:800px;height:800px;background:radial-gradient(circle,rgba(201,168,76,.08) 0%,transparent 70%);pointer-events:none;animation:heroPulse 6s ease-in-out infinite}
+@keyframes heroPulse{0%,100%{opacity:.6;transform:translateX(-50%) scale(1)}50%{opacity:1;transform:translateX(-50%) scale(1.15)}}
+.hero-badge{display:inline-block;padding:6px 18px;border-radius:100px;font-size:.7rem;font-weight:600;text-transform:uppercase;letter-spacing:2px;color:var(--gold);border:1px solid rgba(201,168,76,.25);background:rgba(201,168,76,.06);margin-bottom:1.5rem;backdrop-filter:blur(8px)}
+.hero h1{font-size:clamp(2.5rem,6vw,4.5rem);font-weight:900;background:linear-gradient(135deg,#f5e6a3,var(--gold),var(--gold-dim),var(--gold));background-size:300% 300%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:goldShimmer 8s ease infinite;margin-bottom:.75rem;letter-spacing:-.03em;line-height:1.1}
+@keyframes goldShimmer{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+.hero .tagline{font-size:1.2rem;color:var(--text-dim);margin-bottom:3rem;font-weight:300;max-width:600px;margin-left:auto;margin-right:auto}
+.hero .tagline em{color:var(--gold);font-style:normal;font-weight:500}
+
+.stat-cards{display:flex;gap:1.5rem;justify-content:center;flex-wrap:wrap;position:relative;z-index:1}
+.stat-card{background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--glass-border);border-radius:var(--radius-lg);padding:2rem 2.5rem;min-width:190px;position:relative;overflow:hidden;transition:all .4s var(--ease);cursor:default}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(201,168,76,.4),transparent)}
+.stat-card::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 0%,rgba(201,168,76,.06),transparent 70%);opacity:0;transition:opacity .4s}
+.stat-card:hover{transform:translateY(-4px);border-color:rgba(201,168,76,.3);box-shadow:var(--shadow-gold)}.stat-card:hover::after{opacity:1}
+.stat-card .num{font-size:2.8rem;font-weight:900;background:linear-gradient(180deg,var(--gold-bright),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;display:block;line-height:1}
+.stat-card .label{font-size:.72rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:2px;margin-top:6px}
+
+/* ═══════════════════════════════════════════════════════════════
+   GLASS CARDS
+   ═══════════════════════════════════════════════════════════════ */
+.glass-card{background:var(--glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;position:relative;overflow:hidden;transition:border-color .3s,box-shadow .3s}
+.glass-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.06),transparent)}
+.glass-card:hover{border-color:var(--border-hover);box-shadow:var(--shadow-gold)}
+
+/* ═══════════════════════════════════════════════════════════════
+   CODE BLOCKS — terminal style
+   ═══════════════════════════════════════════════════════════════ */
+.code-block{position:relative;background:rgba(8,8,16,.9);border:1px solid var(--border);border-radius:var(--radius);margin:1.25rem 0;overflow:hidden;box-shadow:var(--shadow-card)}
+.code-block .terminal-dots{display:flex;gap:6px;padding:12px 14px 0;position:relative;z-index:1}
+.code-block .terminal-dots span{width:10px;height:10px;border-radius:50%;display:block}
+.code-block .terminal-dots span:nth-child(1){background:#ff5f57}.code-block .terminal-dots span:nth-child(2){background:#febc2e}.code-block .terminal-dots span:nth-child(3){background:#28c840}
+.code-block .lang-tag{position:absolute;top:12px;right:52px;font-size:.6rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:2px;font-family:'JetBrains Mono',monospace}
+.code-block .copy-btn{position:absolute;top:10px;right:10px;background:rgba(255,255,255,.04);border:1px solid var(--border);color:var(--text-muted);padding:5px 12px;border-radius:6px;font-size:.68rem;cursor:pointer;font-family:'JetBrains Mono',monospace;transition:all .2s var(--ease);z-index:2;backdrop-filter:blur(8px)}
+.code-block .copy-btn:hover{color:var(--gold);border-color:var(--gold-dim);background:rgba(201,168,76,.06)}
+.code-block .copy-btn.copied{color:var(--green);border-color:rgba(80,224,106,.3);background:rgba(80,224,106,.06)}
+.code-block pre{padding:1rem 1.25rem 1.25rem;overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:.8rem;line-height:1.7;color:#c8c8d0;white-space:pre;tab-size:2}
+.code-block pre .comment{color:var(--text-muted)}.code-block pre .keyword{color:var(--purple)}.code-block pre .string{color:var(--green)}.code-block pre .func{color:var(--blue)}
+
+/* ═══════════════════════════════════════════════════════════════
+   TABS — pill style
+   ═══════════════════════════════════════════════════════════════ */
+.tabs{margin:1.5rem 0}
+.tab-headers{display:flex;gap:4px;padding:4px;background:rgba(255,255,255,.03);border-radius:var(--radius);border:1px solid var(--border);width:fit-content}
+.tab-headers button{background:none;border:none;color:var(--text-dim);padding:10px 22px;font-size:.82rem;font-family:'Inter',sans-serif;font-weight:500;cursor:pointer;border-radius:calc(var(--radius) - 4px);transition:all .25s var(--ease);position:relative}
+.tab-headers button:hover{color:var(--text)}
+.tab-headers button.active{color:var(--gold-bright);background:rgba(201,168,76,.1);box-shadow:0 0 20px rgba(201,168,76,.08)}
+.tab-content{display:none;padding:1.5rem 0;animation:fadeIn .35s var(--ease)}
+.tab-content.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* ═══════════════════════════════════════════════════════════════
+   COLLAPSIBLE — premium accordion
+   ═══════════════════════════════════════════════════════════════ */
+.collapsible{margin:.75rem 0}
+.collapsible-header{display:flex;align-items:center;gap:.75rem;padding:14px 18px;background:var(--glass);backdrop-filter:blur(8px);border:1px solid var(--border);border-radius:var(--radius);cursor:pointer;user-select:none;transition:all .3s var(--ease)}
+.collapsible-header:hover{border-color:var(--border-hover);background:var(--surface-2);box-shadow:0 2px 16px rgba(201,168,76,.05)}
+.collapsible-header .arrow{color:var(--gold);font-size:.7rem;transition:transform .3s var(--ease);flex-shrink:0}
+.collapsible-header.open .arrow{transform:rotate(90deg)}
+.collapsible-header .title{font-weight:600;flex:1;color:var(--text);font-size:.92rem}
+.collapsible-body{max-height:0;overflow:hidden;transition:max-height .4s var(--ease),padding .4s var(--ease);padding:0 1.25rem;border:1px solid transparent;border-top:0;border-radius:0 0 var(--radius) var(--radius);background:rgba(12,12,20,.6)}
+.collapsible-body.open{max-height:2000px;padding:1.25rem;border-color:var(--border)}
+
+/* ═══════════════════════════════════════════════════════════════
+   BADGES — glowing
+   ═══════════════════════════════════════════════════════════════ */
+.badge{display:inline-flex;align-items:center;gap:5px;padding:3px 12px;border-radius:100px;font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:.8px}
+.badge::before{content:'';width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.badge-opus{background:rgba(184,140,255,.1);color:#d4b8ff;border:1px solid rgba(184,140,255,.2)}.badge-opus::before{background:#b88cff;box-shadow:0 0 8px rgba(184,140,255,.5)}
+.badge-sonnet{background:rgba(94,170,255,.1);color:#8ec8ff;border:1px solid rgba(94,170,255,.2)}.badge-sonnet::before{background:#5eaaff;box-shadow:0 0 8px rgba(94,170,255,.5)}
+.badge-haiku{background:rgba(80,224,106,.1);color:#7ddd8a;border:1px solid rgba(80,224,106,.2)}.badge-haiku::before{background:#50e06a;box-shadow:0 0 8px rgba(80,224,106,.5)}
+.badge-method{font-family:'JetBrains Mono',monospace;font-weight:600;padding:3px 10px;border-radius:6px;font-size:.7rem}
+.badge-method::before{display:none}
+.badge-get{background:rgba(80,224,106,.08);color:#50e06a;border:1px solid rgba(80,224,106,.15)}
+.badge-post{background:rgba(94,170,255,.08);color:#5eaaff;border:1px solid rgba(94,170,255,.15)}
+.badge-put{background:rgba(201,168,76,.08);color:var(--gold);border:1px solid rgba(201,168,76,.15)}
+.badge-ws{background:rgba(184,140,255,.08);color:#b88cff;border:1px solid rgba(184,140,255,.15)}
+.badge-sse{background:rgba(92,240,232,.08);color:var(--cyan);border:1px solid rgba(92,240,232,.15)}
+
+/* ═══════════════════════════════════════════════════════════════
+   TABLES — sleek
+   ═══════════════════════════════════════════════════════════════ */
+.table-wrap{overflow-x:auto;margin:1.25rem 0;border-radius:var(--radius);border:1px solid var(--border);box-shadow:var(--shadow-card)}
+table{width:100%;border-collapse:collapse}
+th,td{padding:12px 16px;text-align:left;font-size:.85rem;border-bottom:1px solid var(--border)}
+th{background:rgba(201,168,76,.04);color:var(--gold);font-weight:600;font-size:.75rem;text-transform:uppercase;letter-spacing:1px;white-space:nowrap;position:sticky;top:0}
+td{background:transparent;color:var(--text-dim)}
+tr{transition:background .2s}tr:hover td{background:rgba(201,168,76,.03)}
+tr:last-child td{border-bottom:none}
+.table-section-row td{background:rgba(201,168,76,.04)!important;color:var(--gold)!important;font-weight:700;font-size:.75rem;text-transform:uppercase;letter-spacing:1.5px;border-bottom:1px solid rgba(201,168,76,.12)}
+
+/* ═══════════════════════════════════════════════════════════════
+   PIPELINE DIAGRAM — animated
+   ═══════════════════════════════════════════════════════════════ */
+.pipeline-flow{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin:2rem 0;justify-content:center}
+.phase-node{background:var(--glass);backdrop-filter:blur(8px);border:1px solid var(--border);border-radius:10px;padding:10px 16px;font-size:.75rem;font-weight:600;text-align:center;min-width:110px;position:relative;transition:all .3s var(--ease);cursor:default;color:var(--text-dim)}
+.phase-node:hover{border-color:var(--gold);color:var(--gold);transform:translateY(-2px);box-shadow:0 4px 20px rgba(201,168,76,.12)}
+.phase-node.delivery{border-color:var(--gold-dim);color:var(--gold);background:rgba(201,168,76,.08)}
+.phase-node .phase-agent{font-size:.6rem;color:var(--text-muted);font-weight:400;margin-top:3px;display:block}
+.flow-arrow{color:var(--gold-dim);font-size:.8rem;opacity:.6}
+.parallel-group{display:flex;flex-direction:column;gap:.5rem;border:1px solid rgba(201,168,76,.15);border-radius:var(--radius);padding:1rem;background:rgba(201,168,76,.02);position:relative}
+.parallel-label{position:absolute;top:-10px;left:50%;transform:translateX(-50%);font-size:.58rem;color:var(--gold-dim);text-transform:uppercase;letter-spacing:2px;background:var(--bg);padding:0 8px}
+
+/* ═══════════════════════════════════════════════════════════════
+   ARCHITECTURE DIAGRAM — layered glass
+   ═══════════════════════════════════════════════════════════════ */
+.arch-stack{position:relative;margin:2rem 0}
+.arch-layer{background:var(--glass);backdrop-filter:blur(8px);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;margin:.6rem 0;position:relative;transition:all .3s var(--ease)}
+.arch-layer:hover{border-color:var(--border-hover);box-shadow:var(--shadow-gold)}
+.arch-layer .layer-title{font-size:.65rem;text-transform:uppercase;letter-spacing:3px;color:var(--gold);margin-bottom:1rem;font-weight:700;display:flex;align-items:center;gap:8px}
+.arch-layer .layer-title::before{content:'';width:16px;height:1px;background:var(--gold)}
+.arch-boxes{display:flex;flex-wrap:wrap;gap:8px}
+.arch-box{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:8px;padding:8px 16px;font-size:.78rem;color:var(--text-dim);transition:all .2s;cursor:default}
+.arch-box:hover{background:rgba(201,168,76,.06);border-color:rgba(201,168,76,.2);color:var(--gold)}
+.arch-connector{text-align:center;color:var(--gold-dim);font-size:.6rem;letter-spacing:3px;text-transform:uppercase;padding:4px 0;opacity:.6}
+
+/* ═══════════════════════════════════════════════════════════════
+   DIRECTORY TREE
+   ═══════════════════════════════════════════════════════════════ */
+.dir-tree{font-family:'JetBrains Mono',monospace;font-size:.78rem;line-height:2;background:rgba(8,8,16,.9);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;overflow-x:auto;box-shadow:var(--shadow-card)}
+.dir-tree .comment{color:#5a5a70}
+.dir-tree .folder{color:var(--gold)}
+.dir-tree .file{color:var(--text-dim)}
+
+/* ═══════════════════════════════════════════════════════════════
+   AGENT CARDS
+   ═══════════════════════════════════════════════════════════════ */
+.agent-card .meta{display:flex;flex-wrap:wrap;gap:1.25rem;margin:.75rem 0;font-size:.85rem}
+.agent-card .meta-item{color:var(--text-dim);display:flex;align-items:center;gap:6px}
+.agent-card .meta-item strong{color:var(--text);font-weight:600}
+.tool-list{display:flex;flex-wrap:wrap;gap:6px;margin:.5rem 0}
+.tool-tag{background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:6px;padding:4px 10px;font-size:.72rem;font-family:'JetBrains Mono',monospace;color:var(--text-dim);transition:all .2s}
+.tool-tag:hover{border-color:var(--gold-dim);color:var(--gold);background:rgba(201,168,76,.04)}
+
+/* ═══════════════════════════════════════════════════════════════
+   NOTES & WARNINGS
+   ═══════════════════════════════════════════════════════════════ */
+.note{background:rgba(201,168,76,.04);border:1px solid rgba(201,168,76,.12);border-left:3px solid var(--gold);padding:1rem 1.25rem;border-radius:0 var(--radius) var(--radius) 0;margin:1.25rem 0;font-size:.88rem;color:var(--text-dim)}
+.note strong{color:var(--gold)}
+.warn{background:rgba(255,92,92,.04);border:1px solid rgba(255,92,92,.12);border-left:3px solid var(--red);padding:1rem 1.25rem;border-radius:0 var(--radius) var(--radius) 0;margin:1.25rem 0;font-size:.88rem;color:var(--text-dim)}
+.warn strong{color:var(--red)}
+
+/* ═══════════════════════════════════════════════════════════════
+   HAMBURGER & MOBILE
+   ═══════════════════════════════════════════════════════════════ */
+.hamburger{display:none;position:fixed;top:14px;left:14px;z-index:200;background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--border);border-radius:10px;padding:10px 12px;cursor:pointer;color:var(--gold);font-size:1.1rem;line-height:1;transition:all .2s}
+.hamburger:hover{border-color:var(--gold-dim);box-shadow:0 0 20px rgba(201,168,76,.1)}
+.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(4px);z-index:99}
+@media(max-width:860px){
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0)}
+  .sidebar-overlay.open{display:block}
+  .hamburger{display:block}
+  .main{margin-left:0}
+  section{padding:2.5rem 1.25rem 2rem}
+  .hero{padding:5rem 1.5rem 3.5rem!important}
+  .hero h1{font-size:2.2rem}
+  .stat-cards{flex-direction:column;align-items:center}
+  .pipeline-flow{flex-direction:column}
+  .tab-headers{flex-wrap:wrap}
+  .table-wrap{margin-left:-.5rem;margin-right:-.5rem;border-radius:0;border-left:0;border-right:0}
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   PROGRESS BAR (top)
+   ═══════════════════════════════════════════════════════════════ */
+.progress-bar{position:fixed;top:0;left:0;height:2px;background:linear-gradient(90deg,var(--gold-dim),var(--gold-bright),var(--gold));z-index:999;transition:width .15s;box-shadow:0 0 10px rgba(201,168,76,.5)}
+
+/* ═══════════════════════════════════════════════════════════════
+   BACK TO TOP
+   ═══════════════════════════════════════════════════════════════ */
+.back-to-top{position:fixed;bottom:2rem;right:2rem;z-index:150;width:44px;height:44px;border-radius:50%;background:var(--glass);backdrop-filter:blur(12px);border:1px solid var(--border);color:var(--gold);display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:0;transform:translateY(10px);transition:all .3s var(--ease);font-size:1rem}
+.back-to-top.visible{opacity:1;transform:translateY(0)}
+.back-to-top:hover{border-color:var(--gold);box-shadow:0 0 20px rgba(201,168,76,.15);transform:translateY(-2px)}
+
+/* ═══════════════════════════════════════════════════════════════
+   FOOTER
+   ═══════════════════════════════════════════════════════════════ */
+.footer{text-align:center;padding:3rem 2rem;position:relative}
+.footer::before{content:'';display:block;width:60px;height:1px;background:linear-gradient(90deg,transparent,var(--gold-dim),transparent);margin:0 auto 2rem}
+.footer p{color:var(--text-muted);font-size:.8rem;margin-bottom:.25rem}
+</style>
+</head>
+<body>
+
+<!-- Animated particle background -->
+<canvas id="bg-canvas"></canvas>
+<div class="grain"></div>
+
+<!-- Reading progress bar -->
+<div class="progress-bar" id="progressBar" style="width:0"></div>
+
+<!-- Back to top -->
+<button class="back-to-top" id="backToTop" aria-label="Back to top">&#8593;</button>
+
+<!-- Mobile hamburger -->
+<button class="hamburger" id="hamburger" aria-label="Toggle navigation">&#9776;</button>
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SIDEBAR
+     ═══════════════════════════════════════════════════════════════ -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <h1>PocketEngineer</h1>
+    <span class="sub">Usage Guide</span>
+  </div>
+  <nav>
+    <a href="#hero"><span class="nav-num">00</span> Overview</a>
+    <a href="#quick-start"><span class="nav-num">01</span> Quick Start</a>
+    <a href="#architecture"><span class="nav-num">02</span> Architecture</a>
+    <a href="#agents"><span class="nav-num">03</span> The 11 Agents</a>
+    <a href="#pipeline"><span class="nav-num">04</span> SDLC Pipeline</a>
+    <a href="#v1-claude-code"><span class="nav-num">05</span> V1 — Claude Code</a>
+    <a href="#v2-sdk"><span class="nav-num">06</span> V2 — Python SDK</a>
+    <a href="#react-ui"><span class="nav-num">07</span> React UI</a>
+    <a href="#api-reference"><span class="nav-num">08</span> API Reference</a>
+    <a href="#tools-mcp"><span class="nav-num">09</span> Tools &amp; MCP</a>
+    <a href="#workspace"><span class="nav-num">10</span> Workspace</a>
+    <a href="#configuration"><span class="nav-num">11</span> Configuration</a>
+    <a href="#security"><span class="nav-num">12</span> Security</a>
+    <a href="#advanced"><span class="nav-num">13</span> Advanced</a>
+    <a href="#troubleshooting"><span class="nav-num">14</span> Troubleshooting</a>
+  </nav>
+</aside>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     MAIN CONTENT
+     ═══════════════════════════════════════════════════════════════ -->
+<div class="main">
+
+<!-- ══════════ SECTION 1: HERO ══════════ -->
+<section class="hero" id="hero">
+  <div class="reveal">
+    <div class="hero-badge">Multi-Agent SDLC Orchestration</div>
+  </div>
+  <h1 class="reveal reveal-delay-1">PocketEngineer</h1>
+  <p class="tagline reveal reveal-delay-2">Eleven specialized AI agents. One unified pipeline.<br>From <em>intake</em> to <em>delivery</em> — fully orchestrated.</p>
+  <div class="stat-cards reveal reveal-delay-3">
+    <div class="stat-card"><span class="num" data-count="11">0</span><span class="label">Agents</span></div>
+    <div class="stat-card"><span class="num" data-count="11">0</span><span class="label">Pipeline Phases</span></div>
+    <div class="stat-card"><span class="num" data-count="3">0</span><span class="label">Delivery Modes</span></div>
+  </div>
+</section>
+<div class="section-divider"></div>
+
+<!-- ══════════ SECTION 2: QUICK START ══════════ -->
+<section id="quick-start">
+  <h2 class="reveal">Quick Start</h2>
+
+  <h3 class="reveal">Prerequisites</h3>
+  <ul class="reveal">
+    <li><strong>Node.js 18+</strong> and <strong>npm</strong> — UI, MCP servers, JS tooling</li>
+    <li><strong>Python 3.11+</strong> — SDK runner and API server</li>
+    <li><strong>Claude Code CLI</strong> — V1 interactive mode</li>
+    <li><strong>Anthropic API key</strong> — set <code>ANTHROPIC_API_KEY</code> env var</li>
+  </ul>
+
+  <div class="tabs reveal">
+    <div class="tab-headers">
+      <button class="active" data-tab="tab-v1">V1 — Claude Code</button>
+      <button data-tab="tab-v2">V2 — Python SDK</button>
+      <button data-tab="tab-ui">Full Stack (UI)</button>
+    </div>
+
+    <div class="tab-content active" id="tab-v1">
+      <p>Open the project root in Claude Code and tell the orchestrator what to build:</p>
+      <div class="code-block"><div class="terminal-dots"><span></span><span></span><span></span></div><span class="lang-tag">shell</span><button class="copy-btn">Copy</button><pre>cd PocketEngineer
+claude
+
+# Inside Claude Code:
+"Start a new pipeline for: Build a REST API for inventory management"</pre></div>
+      <p>The orchestrator reads <code>shared/agents.yaml</code>, evaluates quality gates from <code>shared/quality-gates.yaml</code>, and writes all state to <code>workspace/.tracking/pipeline-state.json</code>.</p>
+    </div>
+
+    <div class="tab-content" id="tab-v2">
+      <p>Install the SDK and run from the command line:</p>
+      <div class="code-block"><div class="terminal-dots"><span></span><span></span><span></span></div><span class="lang-tag">shell</span><button class="copy-btn">Copy</button><pre>cd sdk
+pip install -e .
+
+# Run a full pipeline
+pocket-engineer run "Build a REST API for inventory management"
+
+# Check status
+pocket-engineer status
+
+# View configuration
+pocket-engineer config</pre></div>
+    </div>
+
+    <div class="tab-content" id="tab-ui">
+      <p>Launch both API server and React UI with a single script:</p>
+      <div class="code-block"><div class="terminal-dots"><span></span><span></span><span></span></div><span class="lang-tag">shell</span><button class="copy-btn">Copy</button><pre># Windows
+scripts\start.bat
+
+# macOS / Linux
+./scripts/start.sh</pre></div>
+      <p>This starts:</p>
+      <ul>
+        <li><strong>API server</strong> at <code>http://localhost:8000</code> (FastAPI + uvicorn)</li>
+        <li><strong>React UI</strong> at <code>http://localhost:5173</code> (Vite dev server)</li>
+        <li><strong>API docs</strong> at <code>http://localhost:8000/docs</code> (Swagger UI)</li>
+      </ul>
+    </div>
+  </div>
+</section>
+<div class="section-divider"></div>
+
+<!-- ══════════ SECTION 3: ARCHITECTURE ══════════ -->
+<section id="architecture">
+  <h2 class="reveal">Architecture</h2>
+
+  <h3 class="reveal">Three-Layer System</h3>
+  <div class="arch-stack reveal">
+    <div class="arch-layer">
+      <div class="layer-title">Agent Layer — 11 Specialized Agents</div>
+      <div class="arch-boxes">
+        <div class="arch-box">Orchestrator</div><div class="arch-box">Requirements Analyst</div><div class="arch-box">Architect</div>
+        <div class="arch-box">Implementer</div><div class="arch-box">Code Reviewer</div><div class="arch-box">Test Engineer</div>
+        <div class="arch-box">DevOps Engineer</div><div class="arch-box">Technical Writer</div><div class="arch-box">Security Auditor</div>
+        <div class="arch-box">SRE Engineer</div><div class="arch-box">Project Manager</div>
+      </div>
+    </div>
+    <div class="arch-connector">&#9660; agents.yaml &middot; prompts/ &middot; quality-gates.yaml &#9660;</div>
+    <div class="arch-layer">
+      <div class="layer-title">API Layer — FastAPI</div>
+      <div class="arch-boxes">
+        <div class="arch-box">Pipeline Router</div><div class="arch-box">Agents Router</div><div class="arch-box">Artifacts Router</div>
+        <div class="arch-box">Config Router</div><div class="arch-box">Chat WebSocket</div>
+      </div>
+    </div>
+    <div class="arch-connector">&#9660; REST / WebSocket / SSE &#9660;</div>
+    <div class="arch-layer">
+      <div class="layer-title">UI Layer — React + Vite</div>
+      <div class="arch-boxes">
+        <div class="arch-box">Pipeline Dashboard</div><div class="arch-box">Agent Grid</div><div class="arch-box">Chat Panel</div>
+        <div class="arch-box">Artifact Viewer</div><div class="arch-box">Config Editor</div>
+      </div>
+    </div>
+  </div>
+
+  <h3 class="reveal">SDLC Pipeline State Machine</h3>
+  <div class="pipeline-flow reveal">
+    <div class="phase-node">INTAKE<span class="phase-agent">orchestrator</span></div><span class="flow-arrow">&#8594;</span>
+    <div class="phase-node">REQUIREMENTS<span class="phase-agent">req-analyst</span></div><span class="flow-arrow">&#8594;</span>
+    <div class="phase-node">ARCHITECTURE<span class="phase-agent">architect</span></div><span class="flow-arrow">&#8594;</span>
+    <div class="phase-node">IMPLEMENTATION<span class="phase-agent">implementer</span></div><span class="flow-arrow">&#8594;</span>
+    <div class="phase-node">CODE_REVIEW<span class="phase-agent">code-reviewer</span></div><span class="flow-arrow">&#8594;</span>
+    <div class="phase-node">TESTING<span class="phase-agent">test-engineer</span></div><span class="flow-arrow">&#8594;</span>
+    <div class="parallel-group">
+      <div class="parallel-label">Parallel</div>
+      <div class="phase-node">SECURITY<span class="phase-agent">security-auditor</span></div>
+      <div class="phase-node">DOCUMENTATION<span class="phase-agent">tech-writer</span></div>
+      <div class="phase-node">DEVOPS<span class="phase-agent">devops-eng</span></div>
+    </div>
+    <span class="flow-arrow">&#8594;</span>
+    <div class="phase-node">MONITORING<span class="phase-agent">sre-engineer</span></div><span class="flow-arrow">&#8594;</span>
+    <div class="phase-node delivery">DELIVERY<span class="phase-agent">orchestrator</span></div>
+  </div>
+
+  <h3 class="reveal">Directory Structure</h3>
+  <div class="dir-tree reveal">PocketEngineer/
+├── CLAUDE.md                    <span class="comment"># Project instructions &amp; constraints</span>
+├── guide.html                   <span class="comment"># This guide</span>
+├── <span class="folder">shared/</span>
+│   ├── agents.yaml              <span class="comment"># All 11 agent definitions</span>
+│   ├── quality-gates.yaml       <span class="comment"># Phase gates and pass criteria</span>
+│   ├── tools.yaml               <span class="comment"># Pluggable tool registry (11 tools)</span>
+│   ├── mcp-servers.yaml         <span class="comment"># MCP server configs (5 servers)</span>
+│   └── <span class="folder">prompts/</span>                 <span class="comment"># Per-agent system prompts (11 files)</span>
+├── <span class="folder">workspace/</span>
+│   ├── <span class="folder">.tracking/</span>
+│   │   ├── pipeline-state.json  <span class="comment"># Pipeline execution state</span>
+│   │   └── tasks.json           <span class="comment"># Task backlog &amp; status</span>
+│   └── <span class="comment">(artifacts land here)</span>
+├── <span class="folder">sdk/</span>                         <span class="comment"># V2 Python SDK runner</span>
+│   └── <span class="folder">pocket_engineer/</span>
+│       ├── main.py              <span class="comment"># CLI entry point (click)</span>
+│       ├── orchestrator.py      <span class="comment"># Pipeline orchestration</span>
+│       └── config.py            <span class="comment"># Config loading</span>
+├── <span class="folder">api/</span>                         <span class="comment"># FastAPI REST/WS server</span>
+│   └── <span class="folder">pocket_engineer_api/</span>
+│       ├── main.py              <span class="comment"># App factory, CORS, lifespan</span>
+│       ├── <span class="folder">routers/</span>             <span class="comment"># pipeline, agents, artifacts, config, chat</span>
+│       └── ws_manager.py        <span class="comment"># WebSocket manager</span>
+├── <span class="folder">ui/</span>                          <span class="comment"># React + Vite frontend</span>
+│   └── <span class="folder">src/</span>
+│       ├── App.tsx              <span class="comment"># Router &amp; layout</span>
+│       └── <span class="folder">components/</span>          <span class="comment"># Dashboard, AgentGrid, Chat...</span>
+├── <span class="folder">scripts/</span>
+│   ├── start.bat / start.sh     <span class="comment"># Launch API + UI</span>
+│   ├── start-api.py             <span class="comment"># API-only launcher</span>
+│   └── sync-agents.py           <span class="comment"># Generate .claude/agents/ from YAML</span>
+└── <span class="folder">.claude/</span>
+    ├── settings.json            <span class="comment"># Permissions &amp; env vars</span>
+    └── <span class="folder">agents/</span>                  <span class="comment"># Generated agent definitions</span></div>
+</section>
+<div class="section-divider"></div>
+
+<!-- ══════════ SECTION 4: THE 11 AGENTS ══════════ -->
+<section id="agents">
+  <h2 class="reveal">The 11 Agents</h2>
+  <p class="reveal">Each agent is a specialized role with its own model, tools, and constraints. The orchestrator delegates work based on the current pipeline phase.</p>
+
+  <div class="table-wrap reveal">
+    <table>
+      <thead><tr><th>Agent</th><th>Model</th><th>Role</th><th>Phases</th></tr></thead>
+      <tbody>
+        <tr><td><strong>orchestrator</strong></td><td><span class="badge badge-opus">Opus</span></td><td>Lead coordinator, phase routing, quality gates</td><td>INTAKE, DELIVERY</td></tr>
+        <tr><td><strong>requirements-analyst</strong></td><td><span class="badge badge-opus">Opus</span></td><td>Elicit &amp; formalize requirements, user stories</td><td>REQUIREMENTS</td></tr>
+        <tr><td><strong>architect</strong></td><td><span class="badge badge-opus">Opus</span></td><td>System design, API contracts, tech selection</td><td>ARCHITECTURE</td></tr>
+        <tr><td><strong>implementer</strong></td><td><span class="badge badge-sonnet">Sonnet</span></td><td>Write production code from architecture specs</td><td>IMPLEMENTATION</td></tr>
+        <tr><td><strong>code-reviewer</strong></td><td><span class="badge badge-opus">Opus</span></td><td>Static analysis, style checks, code quality</td><td>CODE_REVIEW</td></tr>
+        <tr><td><strong>test-engineer</strong></td><td><span class="badge badge-sonnet">Sonnet</span></td><td>Write &amp; run tests, measure coverage</td><td>TESTING</td></tr>
+        <tr><td><strong>devops-engineer</strong></td><td><span class="badge badge-sonnet">Sonnet</span></td><td>CI/CD, Dockerfiles, infrastructure config</td><td>DEVOPS</td></tr>
+        <tr><td><strong>technical-writer</strong></td><td><span class="badge badge-sonnet">Sonnet</span></td><td>Documentation, READMEs, API docs, changelogs</td><td>DOCUMENTATION</td></tr>
+        <tr><td><strong>security-auditor</strong></td><td><span class="badge badge-opus">Opus</span></td><td>Vulnerability scanning, dependency audits, SAST</td><td>SECURITY</td></tr>
+        <tr><td><strong>sre-engineer</strong></td><td><span class="badge badge-sonnet">Sonnet</span></td><td>Monitoring, alerting, health checks, runbooks</td><td>MONITORING</td></tr>
+        <tr><td><strong>project-manager</strong></td><td><span class="badge badge-haiku">Haiku</span></td><td>Status summaries, risk tracking, timelines</td><td>INTAKE, DELIVERY</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 class="reveal">Agent Details</h3>
+
+  <!-- Orchestrator -->
+  <div class="collapsible reveal">
+    <div class="collapsible-header" onclick="toggleCollapsible(this)">
+      <span class="arrow">&#9654;</span><span class="title">Orchestrator</span><span class="badge badge-opus">Opus</span>
+    </div>
+    <div class="collapsible-body agent-card">
+      <div class="meta"><div class="meta-item"><strong>Phases:</strong> INTAKE, DELIVERY</div><div class="meta-item"><strong>Prompt:</strong> shared/prompts/orchestrator.md</div></div>
+      <p><strong>Role:</strong> Lead coordinator — manages phase routing, evaluates quality gates, delegates work to all other agents. Never writes code directly.</p>
+      <div><strong>Tools:</strong><div class="tool-list"><span class="tool-tag">Agent</span><span class="tool-tag">Read</span><span class="tool-tag">Glob</span><span class="tool-tag">Grep</span><span class="tool-tag">Bash(ro)</span></div></div>
+      <p style="margin-top:.75rem"><strong>Constraints:</strong></p>
+      <ul><li>Never writes code directly</li><li>Routes to specialized agents for all authoring tasks</li><li>Evaluates quality gates before advancing phases</li><li>Maintains pipeline-state.json after every transition</li></ul>
+      <p><strong>Output:</strong> Initialized pipeline-state.json, final delivery validation</p>
+    </div>
+  </div>
+
+  <!-- Requirements Analyst -->
+  <div class="collapsible reveal">
+    <div class="collapsible-header" onclick="toggleCollapsible(this)">
+      <span class="arrow">&#9654;</span><span class="title">Requirements Analyst</span><span class="badge badge-opus">Opus</span>
+    </div>
+    <div class="collapsible-body agent-card">
+      <div class="meta"><div class="meta-item"><strong>Phases:</strong> REQUIREMENTS</div><div class="meta-item"><strong>Prompt:</strong> shared/prompts/requirements-analyst.md</div></div>
+      <p><strong>Role:</strong> Elicits, clarifies, and formalizes requirements into user stories with acceptance criteria.</p>
+      <div><strong>Tools:</strong><div class="tool-list"><span class="tool-tag">Read</span><span class="tool-tag">Write</span><span class="tool-tag">Edit</span><span class="tool-tag">Glob</span><span class="tool-tag">Grep</span></div></div>
+      <p style="margin-top:.75rem"><strong>Constraints:</strong></p>
+      <ul><li>Must produce requirements.md and user-stories.md</li><li>All requirements must be testable and unambiguous</li><li>Asks clarifying questions when input is vague</li></ul>
+      <p><strong>Artifacts:</strong> <code>workspace/requirements.md</code>, <code>workspace/user-stories.md</code></p>
+    </div>
+  </div>
+
+  <!-- Architect -->
+  <div class="collapsible reveal">
+    <div class="collapsible-header" onclick="toggleCollapsible(this)">
+      <span class="arrow">&#9654;</span><span class="title">Architect</span><span class="badge badge-opus">Opus</span>
+    </div>
+    <div class="collapsible-body agent-card">
+      <div class="meta"><div class="meta-item"><strong>Phases:</strong> ARCHITECTURE</div><div class="meta-item"><strong>Prompt:</strong> shared/prompts/architect.md</div></div>
+      <p><strong>Role:</strong> System design, component decomposition, API contracts, technology selection.</p>
+      <div><strong>Tools:</strong><div class="tool-list"><span class="tool-tag">Read</span><span class="tool-tag">Write</span><span class="tool-tag">Edit</span><span class="tool-tag">Glob</span><span class="tool-tag">Grep</span><span class="tool-tag">Bash(ro)</span></div></div>
+      <p style="margin-top:.75rem"><strong>Constraints:</strong></p>
+      <ul><li>Designs must trace back to requirements</li><li>Must produce system-design.md and api-contracts.md</li><li>Selects technologies justified by project constraints</li><li>Defines clear component boundaries and interfaces</li></ul>
+      <p><strong>Artifacts:</strong> <code>workspace/system-design.md</code>, <code>workspace/api-contracts.md</code></p>
+    </div>
+  </div>
+
+  <!-- Implementer -->
+  <div class="collapsible reveal">
+    <div class="collapsible-header" onclick="toggleCollapsible(this)">
+      <span class="arrow">&#9654;</span><span class="title">Implementer</span><span class="badge badge-sonnet">Sonnet</span>
+    </div>
+    <div class="collapsible-body agent-card">
+      <div class="meta"><div class="meta-item"><strong>Phases:</strong> IMPLEMENTATION</div><div class="meta-item"><strong>Prompt:</strong> shared/prompts/implementer.md</div></div>
+      <p><strong>Role:</strong> Writes production source code from architecture specifications.</p>
+      <div><strong>Tools:</strong><div class="tool-list"><span class="tool-tag">Read</span><span class="tool-tag">Write</span><span class="tool-tag">Edit</span><span class="tool-tag">Glob</span><span class="tool-tag">Grep</span><span class="tool-tag">Bash</span></div></div>
+      <p style="margin-top:.75rem"><strong>Constraints:</strong></p>
+      <ul><li>Follows architecture specs exactly — no unauthorized deviations</li><li>Writes clean, well-documented code</li><li>Creates files only under workspace/</li><li>Checks shared/tools.yaml before invoking any external tool</li></ul>
+      <p><strong>Artifacts:</strong> <code>workspace/src/</code></p>
+    </div>
+  </div>
+
+  <!-- Code Reviewer -->
+  <div class="collapsible reveal">
+    <div class="collapsible-header" onclick="toggleCollapsible(this)">
+      <span class="arrow">&#9654;</span><span class="title">Code Reviewer</span><span class="badge badge-opus">Opus</span>
+    </div>
+    <div class="collapsible-body agent-card">
+      <div class="meta"><div class="meta-item"><strong>Phases:</strong> CODE_REVIEW</div><div class="meta-item"><strong>Prompt:</strong> shared/prompts/code-reviewer.md</div></div>
+      <p><strong>Role:</strong> Static analysis, style enforcement, code quality review, bug detection.</p>
+      <div><strong>Tools:</strong><div class="tool-list"><span class="tool-tag">Read</span><span class="tool-tag">Glob</span><span class="tool-tag">Grep</span><span class="tool-tag">Bash(ro)</span></div></div>
+      <p style="margin-top:.75rem"><strong>Constraints:</strong></p>
+      <ul><li>Never modifies source code directly</li><li>Produces code-review-report.md with severity-classified findings</li><li>Findings must reference specific file paths and line numbers</li></ul>
+      <p><strong>Artifacts:</strong> <code>workspace/code-review-report.md</code></p>
+      <div class="note"><strong>Quality gate:</strong> No CRITICAL findings. CRITICALs trigger a CODE_REVIEW &harr; IMPLEMENTATION feedback loop (max 3 cycles).</div>
+    </div>
+  </div>
+
+  <!-- Test Engineer -->
+  <div class="collapsible reveal">
+    <div class="collapsible-header" onclick="toggleCollapsible(this)">
+      <span class="arrow">&#9654;</span><span class="title">Test Engineer</span><span class="badge badge-sonnet">Sonnet</span>
+    </div>
+    <div class="collapsible-body agent-card">
+      <div class="meta"><div class="meta-item"><strong>Phases:</strong> TESTING</div><div class="meta-item"><strong>Prompt:</strong> shared/prompts/test-engineer.md</div></div>
+      <p><strong>Role:</strong> Writes unit, integration, and end-to-end tests; measures and reports coverage.</p>
+      <div><strong>Tools:</strong><div class="tool-list"><span class="tool-tag">Read</span><span class="tool-tag">Write</span><span class="tool-tag">Edit</span><span class="tool-tag">Glob</span><span class="tool-tag">Grep</span><span class="tool-tag">Bash</span></div></div>
+      <p style="margin-top:.75rem"><strong>Constraints:</strong></p>
+      <ul><li>Tests must cover all user stories and acceptance criteria</li><li>Tests must be deterministic and independent</li></ul>
+      <p><strong>Artifacts:</strong> <code>workspace/tests/</code>, <code>workspace/coverage-report.md</code></p>
+    </div>
+  </div>
+
+  <!-- DevOps Engineer -->
+  <div class="collapsible reveal">
+    <div class="collapsible-header" onclick="toggleCollapsible(this)">
+      <span class="arrow">&#9654;</span><span class="title">DevOps Engineer</span><span class="badge badge-sonnet">Sonnet</span>
+    </div>
+    <div class="collapsible-body agent-card">
+      <div class="meta"><div class="meta-item"><strong>Phases:</strong> DEVOPS</div><div class="meta-item"><strong>Prompt:</strong> shared/prompts/devops-engineer.md</div></div>
+      <p><strong>Role:</strong> CI/CD pipelines, containerization, infrastructure-as-code.</p>
+      <div><strong>Tools:</strong><div class="tool-list"><span class="tool-tag">Read</span><span class="tool-tag">Write</span><span class="tool-tag">Edit</span><span class="tool-tag">Glob</span><span class="tool-tag">Grep</span><span class="tool-tag">Bash</span></div></div>
+      <p style="margin-top:.75rem"><strong>Constraints:</strong></p>
+      <ul><li>Configs must be environment-agnostic (no hardcoded secrets)</li><li>Follows twelve-factor app principles</li></ul>
+      <p><strong>Artifacts:</strong> <code>workspace/Dockerfile</code></p>
+    </div>
+  </div>
+
+  <!-- Technical Writer -->
+  <div class="collapsible reveal">
+    <div class="collapsible-header" onclick="toggleCollapsible(this)">
+      <span class="arrow">&#9654;</span><span class="title">Technical Writer</span><span class="badge badge-sonnet">Sonnet</span>
+    </div>
+    <div class="collapsible-body agent-card">
+      <div class="meta"><div class="meta-item"><strong>Phases:</strong> DOCUMENTATION</div><div class="meta-item"><strong>Prompt:</strong> shared/prompts/technical-writer.md</div></div>
+      <p><strong>Role:</strong> Documentation, READMEs, API docs, changelogs.</p>
+      <div><strong>Tools:</strong><div class="tool-list"><span class="tool-tag">Read</span><span class="tool-tag">Write</span><span class="tool-tag">Edit</span><span class="tool-tag">Glob</span><span class="tool-tag">Grep</span></div></div>
+      <p style="margin-top:.75rem"><strong>Constraints:</strong></p>
+      <ul><li>Documentation must match the actual implementation</li><li>Writes for the target audience</li></ul>
+      <p><strong>Artifacts:</strong> <code>workspace/README.md</code></p>
+    </div>
+  </div>
+
+  <!-- Security Auditor -->
+  <div class="collapsible reveal">
+    <div class="collapsible-header" onclick="toggleCollapsible(this)">
+      <span class="arrow">&#9654;</span><span class="title">Security Auditor</span><span class="badge badge-opus">Opus</span>
+    </div>
+    <div class="collapsible-body agent-card">
+      <div class="meta"><div class="meta-item"><strong>Phases:</strong> SECURITY</div><div class="meta-item"><strong>Prompt:</strong> shared/prompts/security-auditor.md</div></div>
+      <p><strong>Role:</strong> Vulnerability scanning, dependency audits, SAST, security best-practice review.</p>
+      <div><strong>Tools:</strong><div class="tool-list"><span class="tool-tag">Read</span><span class="tool-tag">Glob</span><span class="tool-tag">Grep</span><span class="tool-tag">Bash(ro)</span></div></div>
+      <p style="margin-top:.75rem"><strong>Constraints:</strong></p>
+      <ul><li>Never modifies source code directly</li><li>Findings must include remediation guidance</li><li>Checks dependencies for known CVEs</li></ul>
+      <p><strong>Artifacts:</strong> <code>workspace/security-report.md</code></p>
+      <div class="note"><strong>Quality gate:</strong> No CRITICAL findings. CRITICALs block the pipeline — implementer is re-invoked for remediation.</div>
+    </div>
+  </div>
+
+  <!-- SRE Engineer -->
+  <div class="collapsible reveal">
+    <div class="collapsible-header" onclick="toggleCollapsible(this)">
+      <span class="arrow">&#9654;</span><span class="title">SRE Engineer</span><span class="badge badge-sonnet">Sonnet</span>
+    </div>
+    <div class="collapsible-body agent-card">
+      <div class="meta"><div class="meta-item"><strong>Phases:</strong> MONITORING</div><div class="meta-item"><strong>Prompt:</strong> shared/prompts/sre-engineer.md</div></div>
+      <p><strong>Role:</strong> Monitoring, alerting, health checks, SLO definitions, runbooks.</p>
+      <div><strong>Tools:</strong><div class="tool-list"><span class="tool-tag">Read</span><span class="tool-tag">Write</span><span class="tool-tag">Edit</span><span class="tool-tag">Glob</span><span class="tool-tag">Grep</span><span class="tool-tag">Bash</span></div></div>
+      <p style="margin-top:.75rem"><strong>Constraints:</strong></p>
+      <ul><li>Defines meaningful SLIs and SLOs tied to user-facing behavior</li><li>Runbooks must be actionable and specific</li></ul>
+      <p><strong>Artifacts:</strong> <code>workspace/monitoring/</code></p>
+    </div>
+  </div>
+
+  <!-- Project Manager -->
+  <div class="collapsible reveal">
+    <div class="collapsible-header" onclick="toggleCollapsible(this)">
+      <span class="arrow">&#9654;</span><span class="title">Project Manager</span><span class="badge badge-haiku">Haiku</span>
+    </div>
+    <div class="collapsible-body agent-card">
+      <div class="meta"><div class="meta-item"><strong>Phases:</strong> INTAKE, DELIVERY</div><div class="meta-item"><strong>Prompt:</strong> shared/prompts/project-manager.md</div></div>
+      <p><strong>Role:</strong> Status summaries, risk tracking, timeline estimates, stakeholder updates.</p>
+      <div><strong>Tools:</strong><div class="tool-list"><span class="tool-tag">Read</span><span class="tool-tag">Glob</span><span class="tool-tag">Grep</span><span class="tool-tag">Bash(ro)</span></div></div>
+      <p style="margin-top:.75rem"><strong>Constraints:</strong></p>
+      <ul><li>Never modifies code or architecture</li><li>Flags risks and blockers proactively</li></ul>
+      <p><strong>Output:</strong> Status summaries and risk reports</p>
+    </div>
+  </div>
+</section>
+<div class="section-divider"></div>
+
+<!-- ══════════ SECTION 5: SDLC PIPELINE ══════════ -->
+<section id="pipeline">
+  <h2 class="reveal">SDLC Pipeline</h2>
+  <p class="reveal">The pipeline is a state machine with 11 phases. Each phase has dependencies, a responsible agent, required artifacts, and an optional quality gate.</p>
+
+  <h3 class="reveal">Phase Details</h3>
+
+  <div class="collapsible reveal"><div class="collapsible-header" onclick="toggleCollapsible(this)"><span class="arrow">&#9654;</span><span class="title">1. INTAKE</span><span style="font-size:.75rem;color:var(--text-muted)">orchestrator</span></div>
+  <div class="collapsible-body"><p><strong>Depends on:</strong> <em>none</em> &middot; <strong>Artifacts:</strong> <code>.tracking/pipeline-state.json</code> &middot; <strong>Gate:</strong> <em>none</em></p><p>Receive and validate project input, initialize pipeline state.</p></div></div>
+
+  <div class="collapsible reveal"><div class="collapsible-header" onclick="toggleCollapsible(this)"><span class="arrow">&#9654;</span><span class="title">2. REQUIREMENTS</span><span style="font-size:.75rem;color:var(--text-muted)">requirements-analyst</span></div>
+  <div class="collapsible-body"><p><strong>Depends on:</strong> INTAKE &middot; <strong>Artifacts:</strong> <code>requirements.md</code>, <code>user-stories.md</code> &middot; <strong>Gate:</strong> <em>none</em></p><p>Elicit, clarify, and formalize requirements.</p></div></div>
+
+  <div class="collapsible reveal"><div class="collapsible-header" onclick="toggleCollapsible(this)"><span class="arrow">&#9654;</span><span class="title">3. ARCHITECTURE</span><span style="font-size:.75rem;color:var(--text-muted)">architect</span></div>
+  <div class="collapsible-body"><p><strong>Depends on:</strong> REQUIREMENTS &middot; <strong>Artifacts:</strong> <code>system-design.md</code>, <code>api-contracts.md</code> &middot; <strong>Gate:</strong> <em>none</em></p><p>System design, component breakdown, API contracts.</p></div></div>
+
+  <div class="collapsible reveal"><div class="collapsible-header" onclick="toggleCollapsible(this)"><span class="arrow">&#9654;</span><span class="title">4. IMPLEMENTATION</span><span style="font-size:.75rem;color:var(--text-muted)">implementer</span></div>
+  <div class="collapsible-body"><p><strong>Depends on:</strong> ARCHITECTURE &middot; <strong>Artifacts:</strong> <code>src/</code> &middot; <strong>Gate:</strong> <em>none</em></p><p>Write production source code from architecture specs.</p></div></div>
+
+  <div class="collapsible reveal"><div class="collapsible-header" onclick="toggleCollapsible(this)"><span class="arrow">&#9654;</span><span class="title">5. CODE_REVIEW</span><span style="font-size:.75rem;color:var(--text-muted)">code-reviewer</span></div>
+  <div class="collapsible-body"><p><strong>Depends on:</strong> IMPLEMENTATION &middot; <strong>Artifacts:</strong> <code>code-review-report.md</code> &middot; <strong>Gate:</strong> No CRITICAL findings</p><p>Static analysis, style checks, code quality review.</p><div class="warn"><strong>Feedback loop:</strong> If the gate fails, the pipeline cycles between IMPLEMENTATION and CODE_REVIEW. Max <strong>3 cycles</strong> before escalating to the user.</div></div></div>
+
+  <div class="collapsible reveal"><div class="collapsible-header" onclick="toggleCollapsible(this)"><span class="arrow">&#9654;</span><span class="title">6. TESTING</span><span style="font-size:.75rem;color:var(--text-muted)">test-engineer</span></div>
+  <div class="collapsible-body"><p><strong>Depends on:</strong> CODE_REVIEW &middot; <strong>Artifacts:</strong> <code>tests/</code>, <code>coverage-report.md</code> &middot; <strong>Gate:</strong> <em>none</em></p><p>Write and execute tests, produce coverage report.</p></div></div>
+
+  <div class="collapsible reveal"><div class="collapsible-header" onclick="toggleCollapsible(this)"><span class="arrow">&#9654;</span><span class="title">7. SECURITY</span><span style="font-size:.75rem;color:var(--text-muted)">security-auditor</span></div>
+  <div class="collapsible-body"><p><strong>Depends on:</strong> TESTING &middot; <strong>Artifacts:</strong> <code>security-report.md</code> &middot; <strong>Gate:</strong> No CRITICAL findings</p><p>Vulnerability scanning, dependency audits. CRITICALs trigger implementer remediation.</p></div></div>
+
+  <div class="collapsible reveal"><div class="collapsible-header" onclick="toggleCollapsible(this)"><span class="arrow">&#9654;</span><span class="title">8. DOCUMENTATION</span><span style="font-size:.75rem;color:var(--text-muted)">technical-writer</span></div>
+  <div class="collapsible-body"><p><strong>Depends on:</strong> TESTING &middot; <strong>Artifacts:</strong> <code>README.md</code> &middot; <strong>Gate:</strong> <em>none</em></p></div></div>
+
+  <div class="collapsible reveal"><div class="collapsible-header" onclick="toggleCollapsible(this)"><span class="arrow">&#9654;</span><span class="title">9. DEVOPS</span><span style="font-size:.75rem;color:var(--text-muted)">devops-engineer</span></div>
+  <div class="collapsible-body"><p><strong>Depends on:</strong> TESTING &middot; <strong>Artifacts:</strong> <code>Dockerfile</code> &middot; <strong>Gate:</strong> <em>none</em></p></div></div>
+
+  <div class="collapsible reveal"><div class="collapsible-header" onclick="toggleCollapsible(this)"><span class="arrow">&#9654;</span><span class="title">10. MONITORING</span><span style="font-size:.75rem;color:var(--text-muted)">sre-engineer</span></div>
+  <div class="collapsible-body"><p><strong>Depends on:</strong> SECURITY, DOCUMENTATION, DEVOPS &middot; <strong>Artifacts:</strong> <code>monitoring/</code> &middot; <strong>Gate:</strong> <em>none</em></p></div></div>
+
+  <div class="collapsible reveal"><div class="collapsible-header" onclick="toggleCollapsible(this)"><span class="arrow">&#9654;</span><span class="title">11. DELIVERY</span><span style="font-size:.75rem;color:var(--text-muted)">orchestrator</span></div>
+  <div class="collapsible-body"><p><strong>Depends on:</strong> MONITORING &middot; <strong>Gate:</strong> All prior gates passed. On failure: re-run earliest failing phase.</p></div></div>
+
+  <h3 class="reveal">Quality Gate System</h3>
+  <div class="glass-card reveal">
+    <p>The orchestrator evaluates gates before advancing:</p>
+    <ol>
+      <li>Verifies all <code>depends_on</code> phases are complete</li>
+      <li>Checks that all declared artifacts exist in <code>workspace/</code></li>
+      <li>For phases with a <code>gate</code>, reads the artifact and evaluates the condition</li>
+      <li>If a gate fails, re-invokes the responsible agent with remediation instructions</li>
+    </ol>
+  </div>
+
+  <h3 class="reveal">Parallel Execution</h3>
+  <div class="pipeline-flow reveal" style="justify-content:flex-start">
+    <div class="phase-node">TESTING</div><span class="flow-arrow">&#8594;</span>
+    <div class="parallel-group">
+      <div class="parallel-label">Run in parallel</div>
+      <div class="phase-node">SECURITY<span class="phase-agent">security-auditor</span></div>
+      <div class="phase-node">DOCUMENTATION<span class="phase-agent">technical-writer</span></div>
+      <div class="phase-node">DEVOPS<span class="phase-agent">devops-engineer</span></div>
+    </div>
+    <span class="flow-arrow">&#8594;</span>
+    <div class="phase-node">MONITORING</div>
+  </div>
+  <p class="reveal">MONITORING begins only when <strong>all three</strong> parallel phases complete (<code>depends_on: [SECURITY, DOCUMENTATION, DEVOPS]</code>).</p>
+</section>
+<div class="section-divider"></div>
+
+<!-- ══════════ SECTION 6: V1 — CLAUDE CODE ══════════ -->
+<section id="v1-claude-code">
+  <h2 class="reveal">V1 — Claude Code</h2>
+  <p class="reveal">The simplest way to use PocketEngineer. Open the project directory in Claude Code and interact directly.</p>
+
+  <h3 class="reveal">Starting a Pipeline</h3>
+  <div class="code-block reveal"><div class="terminal-dots"><span></span><span></span><span></span></div><span class="lang-tag">shell</span><button class="copy-btn">Copy</button><pre>cd PocketEngineer
+claude
+
+# Tell the orchestrator what to build:
+"Start a new pipeline for: Build a REST API for inventory management"</pre></div>
+
+  <h3 class="reveal">@ Commands — Agent Invocation</h3>
+  <p class="reveal">The <code>@</code> prefix is how you invoke any of the 11 specialized agents directly inside Claude Code. Type <code>@agent-name</code> followed by your prompt — the agent activates with its full system prompt, model, tools, and constraints loaded automatically.</p>
+
+  <div class="glass-card reveal" style="margin-bottom:1.5rem">
+    <h4 style="margin-top:0;color:var(--gold)">How it works</h4>
+    <ol>
+      <li>Agent definitions live in <code>.claude/agents/*.md</code> (one file per agent)</li>
+      <li>Each file has YAML frontmatter specifying the <strong>model</strong> and <strong>tools</strong></li>
+      <li>The markdown body contains the agent's role, responsibilities, constraints, and handoff protocol</li>
+      <li>When you type <code>@agent-name</code>, Claude Code loads that definition and switches context to the specialized agent</li>
+    </ol>
+  </div>
+
+  <h4 class="reveal">All 11 @ Commands</h4>
+  <div class="table-wrap reveal">
+    <table>
+      <thead><tr><th>Command</th><th>Model</th><th>What It Does</th><th>When To Use</th></tr></thead>
+      <tbody>
+        <tr><td><code>@orchestrator</code></td><td><span class="badge badge-opus">Opus</span></td><td>Coordinates the full pipeline, routes work, evaluates gates</td><td>Start/resume a pipeline, check status, manage phase transitions</td></tr>
+        <tr><td><code>@requirements-analyst</code></td><td><span class="badge badge-opus">Opus</span></td><td>Formalizes requirements into user stories with acceptance criteria</td><td>Refine vague requirements, generate user stories, clarify scope</td></tr>
+        <tr><td><code>@architect</code></td><td><span class="badge badge-opus">Opus</span></td><td>System design, tech selection, API contracts, component diagrams</td><td>Design a system, review architecture, define API contracts</td></tr>
+        <tr><td><code>@implementer</code></td><td><span class="badge badge-sonnet">Sonnet</span></td><td>Writes production code from architecture specs</td><td>Implement features, fix code review findings, add endpoints</td></tr>
+        <tr><td><code>@code-reviewer</code></td><td><span class="badge badge-opus">Opus</span></td><td>Static analysis, style checks, bug detection (read-only)</td><td>Review code quality, find bugs, enforce standards</td></tr>
+        <tr><td><code>@test-engineer</code></td><td><span class="badge badge-sonnet">Sonnet</span></td><td>Writes unit/integration/e2e tests, measures coverage</td><td>Generate tests, improve coverage, validate acceptance criteria</td></tr>
+        <tr><td><code>@devops-engineer</code></td><td><span class="badge badge-sonnet">Sonnet</span></td><td>CI/CD pipelines, Dockerfiles, infrastructure-as-code</td><td>Create deployment configs, write Dockerfiles, set up CI</td></tr>
+        <tr><td><code>@technical-writer</code></td><td><span class="badge badge-sonnet">Sonnet</span></td><td>Documentation, READMEs, API docs, changelogs</td><td>Write docs, generate API reference, create setup guides</td></tr>
+        <tr><td><code>@security-auditor</code></td><td><span class="badge badge-opus">Opus</span></td><td>OWASP Top 10 audit, dependency CVEs, secret scanning (read-only)</td><td>Security audit, vulnerability scan, compliance check</td></tr>
+        <tr><td><code>@sre-engineer</code></td><td><span class="badge badge-sonnet">Sonnet</span></td><td>Monitoring, alerting, health checks, SLOs, runbooks</td><td>Set up monitoring, define SLOs, create runbooks</td></tr>
+        <tr><td><code>@project-manager</code></td><td><span class="badge badge-haiku">Haiku</span></td><td>Status summaries, risk tracking, timeline estimates</td><td>Get a status report, identify risks, stakeholder updates</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h4 class="reveal">Usage Examples</h4>
+  <div class="code-block reveal"><div class="terminal-dots"><span></span><span></span><span></span></div><span class="lang-tag">claude code</span><button class="copy-btn">Copy</button><pre># Start a full pipeline (orchestrator delegates to all agents)
+@orchestrator "Start a new pipeline for: Build a REST API for inventory management"
+
+# Invoke individual agents for targeted work
+@architect "Design a caching layer using Redis for the inventory API"
+@implementer "Implement the /api/products endpoint per the API contract"
+@code-reviewer "Review all code in workspace/src/ for quality issues"
+@test-engineer "Write integration tests for the authentication middleware"
+@security-auditor "Audit the workspace for SQL injection and XSS vulnerabilities"
+@devops-engineer "Create a multi-stage Dockerfile for the Node.js API"
+@technical-writer "Write a comprehensive README with setup and API docs"
+@sre-engineer "Define SLOs and create alerting rules for the inventory API"
+@project-manager "Give me a status summary of the current pipeline"
+
+# Resume after interruption
+@orchestrator "Resume the pipeline from where it left off"
+
+# Address code review feedback
+@implementer "Fix the CRITICAL findings in code-review-report.md"
+
+# Re-run a specific phase
+@security-auditor "Re-run the security audit after the remediation changes"</pre></div>
+
+  <div class="note reveal">
+    <strong>Key detail:</strong> Some agents are <strong>read-only</strong> — <code>@code-reviewer</code>, <code>@security-auditor</code>, and <code>@project-manager</code> can read and analyze code but will never modify it. The <code>@orchestrator</code> never writes code either — it only coordinates other agents.
+  </div>
+
+  <h4 class="reveal">Agent Definition File Format</h4>
+  <p class="reveal">Each <code>.claude/agents/*.md</code> file follows this structure:</p>
+  <div class="code-block reveal"><div class="terminal-dots"><span></span><span></span><span></span></div><span class="lang-tag">markdown</span><button class="copy-btn">Copy</button><pre>---
+model: opus                              # opus | sonnet | haiku
+tools: [Read, Write, Edit, Glob, Grep]   # available Claude Code tools
+---
+
+# Agent Name
+
+## Core Responsibilities
+- What the agent does...
+
+## Handoff Protocol
+- How it receives and returns work...
+
+## Tools Available
+- What each tool is used for...
+
+## Key Constraints
+- Rules the agent must follow...</pre></div>
+
+  <h3 class="reveal">Syncing Agent Definitions</h3>
+  <p class="reveal">When you modify <code>shared/agents.yaml</code> or prompt files, regenerate Claude Code agent definitions:</p>
+  <div class="code-block reveal"><div class="terminal-dots"><span></span><span></span><span></span></div><span class="lang-tag">shell</span><button class="copy-btn">Copy</button><pre>python scripts/sync-agents.py</pre></div>
+
+  <h3 class="reveal">Settings &amp; Permissions</h3>
+  <div class="code-block reveal"><div class="terminal-dots"><span></span><span></span><span></span></div><span class="lang-tag">json</span><button class="copy-btn">Copy</button><pre>{
+  "permissions": {
+    "allow": [
+      "Read", "Write", "Edit", "Glob", "Grep",
+      "Bash(git:*)", "Bash(python:*)", "Bash(pip:*)",
+      "Bash(npm:*)", "Bash(npx:*)", "Bash(node:*)",
+      "Agent", "WebSearch", "WebFetch",
+      "AskUserQuestion", "mcp__*"
+    ]
+  },
+  "env": {
+    "POCKET_ENGINEER_ROOT": ".",
+    "WORKSPACE_DIR": "./workspace"
+  }
+}</pre></div>
+
+  <h3 class="reveal">Skills System</h3>
+  <div class="table-wrap reveal">
+    <table><thead><tr><th>Skill</th><th>Description</th></tr></thead><tbody>
+      <tr><td><code>/handoff-protocol</code></td><td>Defines how agents pass work to each other</td></tr>
+      <tr><td><code>/project-context</code></td><td>Loads full project context for any agent</td></tr>
+      <tr><td><code>/sdlc-standards</code></td><td>SDLC standards and conventions</td></tr>
+      <tr><td><code>/tool-registry</code></td><td>Check and use registered external tools</td></tr>
+    </tbody></table>
+  </div>
+</section>
+<div class="section-divider"></div>
+
+<!-- ══════════ SECTION 7: V2 — PYTHON SDK ══════════ -->
+<section id="v2-sdk">
+  <h2 class="reveal">V2 — Python SDK</h2>
+
+  <h3 class="reveal">Installation</h3>
+  <div class="code-block reveal"><div class="terminal-dots"><span></span><span></span><span></span></div><span class="lang-tag">shell</span><button class="copy-btn">Copy</button><pre>cd sdk && pip install -e .
+pocket-engineer --version</pre></div>
+
+  <h3 class="reveal">CLI Commands</h3>
+  <div class="table-wrap reveal">
+    <table><thead><tr><th>Command</th><th>Description</th><th>Example</th></tr></thead><tbody>
+      <tr><td><code>pocket-engineer run &lt;request&gt;</code></td><td>Run the full SDLC pipeline</td><td><code>pocket-engineer run "Build an auth service"</code></td></tr>
+      <tr><td><code>pocket-engineer status</code></td><td>Show current pipeline state</td><td><code>pocket-engineer status</code></td></tr>
+      <tr><td><code>pocket-engineer agent &lt;name&gt; &lt;prompt&gt;</code></td><td>Invoke a single agent</td><td><code>pocket-engineer agent architect "Design a cache layer"</code></td></tr>
+      <tr><td><code>pocket-engineer config</code></td><td>Show loaded configuration</td><td><code>pocket-engineer config</code></td></tr>
+    </tbody></table>
+  </div>
+
+  <h3 class="reveal">CLI Options</h3>
+  <div class="code-block reveal"><div class="terminal-dots"><span></span><span></span><span></span></div><span class="lang-tag">shell</span><button class="copy-btn">Copy</button><pre># Debug logging
+pocket-engineer -v run "Build a REST API"
+
+# Override project root
+pocket-engineer --root /path/to/project run "Build a REST API"</pre></div>
+
+  <h3 class="reveal">Programmatic Usage</h3>
+  <div class="code-block reveal"><div class="terminal-dots"><span></span><span></span><span></span></div><span class="lang-tag">python</span><button class="copy-btn">Copy</button><pre>import asyncio
+from pocket_engineer.config import load_config
+from pocket_engineer.orchestrator import Orchestrator
+
+config = load_config()
+orchestrator = Orchestrator(config)
+
+summary = asyncio.run(
+    orchestrator.run_pipeline("Build a REST API for inventory management")
+)
+
+print(f"Completed: {summary['completed']}")
+for phase, info in summary["phases"].items():
+    print(f"  {phase}: {info['status']}")</pre></div>
+</section>
+<div class="section-divider"></div>
+
+<!-- ══════════ SECTION 8: REACT UI ══════════ -->
+<section id="react-ui">
+  <h2 class="reveal">React UI</h2>
+
+  <h3 class="reveal">Starting the UI</h3>
+  <div class="code-block reveal"><div class="terminal-dots"><span></span><span></span><span></span></div><span class="lang-tag">shell</span><button class="copy-btn">Copy</button><pre># Launch everything
+scripts\start.bat       # Windows
+./scripts/start.sh      # macOS / Linux
+
+# Or manually:
+cd api && pip install -e . && uvicorn pocket_engineer_api.main:app --reload --port 8000
+cd ui && npm install && npm run dev</pre></div>
+
+  <div class="table-wrap reveal">
+    <table><thead><tr><th>Service</th><th>URL</th><th>Description</th></tr></thead><tbody>
+      <tr><td><strong>React UI</strong></td><td><code>http://localhost:5173</code></td><td>Main web interface</td></tr>
+      <tr><td><strong>API Server</strong></td><td><code>http://localhost:8000</code></td><td>FastAPI backend</td></tr>
+      <tr><td><strong>API Docs</strong></td><td><code>http://localhost:8000/docs</code></td><td>Swagger / OpenAPI UI</td></tr>
+    </tbody></table>
+  </div>
+
+  <h3 class="reveal">UI Panels</h3>
+  <div class="glass-card reveal" style="margin-bottom:1rem">
+    <h4 style="margin-top:0">Pipeline Dashboard <code>/pipeline</code></h4>
+    <p>Visual pipeline execution view showing all 11 phases as a flowchart. Each phase shows status, responsible agent, and artifacts. Start new pipelines via the chat panel.</p>
+  </div>
+  <div class="glass-card reveal" style="margin-bottom:1rem">
+    <h4 style="margin-top:0">Agent Grid <code>/agents</code></h4>
+    <p>Overview of all 11 agents with model, role, status, and tools. Click an agent card to see details or invoke directly.</p>
+  </div>
+  <div class="glass-card reveal" style="margin-bottom:1rem">
+    <h4 style="margin-top:0">Chat Panel</h4>
+    <p>WebSocket-based chat connected to the orchestrator. Real-time agent delegations, phase changes, and output with metadata about which agent is responding.</p>
+  </div>
+  <div class="glass-card reveal" style="margin-bottom:1rem">
+    <h4 style="margin-top:0">Config Editor <code>/config/*</code></h4>
+    <p>Edit tools (<code>/config/tools</code>) and quality gates (<code>/config/quality-gates</code>) from the UI. Switch between V1 and V2 backends.</p>
+  </div>
+</section>
+<div class="section-divider"></div>
+
+<!-- ══════════ SECTION 9: API REFERENCE ══════════ -->
+<section id="api-reference">
+  <h2 class="reveal">API Reference</h2>
+  <p class="reveal">FastAPI server at <code>http://localhost:8000</code>. Interactive docs at <code>/docs</code>.</p>
+
+  <h3 class="reveal">Endpoints</h3>
+  <div class="table-wrap reveal">
+    <table>
+      <thead><tr><th>Method</th><th>Path</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><span class="badge badge-method badge-get">GET</span></td><td><code>/api/health</code></td><td>Health check — status, backend version, project root</td></tr>
+        <tr class="table-section-row"><td colspan="3">Pipeline</td></tr>
+        <tr><td><span class="badge badge-method badge-post">POST</span></td><td><code>/api/pipeline</code></td><td>Start a new SDLC pipeline</td></tr>
+        <tr><td><span class="badge badge-method badge-get">GET</span></td><td><code>/api/pipeline/{id}</code></td><td>Get pipeline state</td></tr>
+        <tr><td><span class="badge badge-method badge-sse">SSE</span></td><td><code>/api/pipeline/{id}/events</code></td><td>Real-time pipeline event stream</td></tr>
+        <tr><td><span class="badge badge-method badge-get">GET</span></td><td><code>/api/pipelines</code></td><td>List recent pipelines</td></tr>
+        <tr class="table-section-row"><td colspan="3">Agents</td></tr>
+        <tr><td><span class="badge badge-method badge-get">GET</span></td><td><code>/api/agents</code></td><td>List all agents with status</td></tr>
+        <tr><td><span class="badge badge-method badge-get">GET</span></td><td><code>/api/agents/{name}</code></td><td>Get agent metadata</td></tr>
+        <tr><td><span class="badge badge-method badge-post">POST</span></td><td><code>/api/agents/{name}/invoke</code></td><td>Invoke agent with a prompt</td></tr>
+        <tr class="table-section-row"><td colspan="3">Artifacts</td></tr>
+        <tr><td><span class="badge badge-method badge-get">GET</span></td><td><code>/api/artifacts</code></td><td>Browse workspace artifact tree</td></tr>
+        <tr><td><span class="badge badge-method badge-get">GET</span></td><td><code>/api/artifacts/{path}</code></td><td>Read artifact content</td></tr>
+        <tr class="table-section-row"><td colspan="3">Configuration</td></tr>
+        <tr><td><span class="badge badge-method badge-get">GET</span></td><td><code>/api/config/tools</code></td><td>List registered tools</td></tr>
+        <tr><td><span class="badge badge-method badge-put">PUT</span></td><td><code>/api/config/tools</code></td><td>Update tool registry</td></tr>
+        <tr><td><span class="badge badge-method badge-get">GET</span></td><td><code>/api/config/mcp-servers</code></td><td>List MCP servers</td></tr>
+        <tr><td><span class="badge badge-method badge-put">PUT</span></td><td><code>/api/config/mcp-servers</code></td><td>Update MCP servers</td></tr>
+        <tr><td><span class="badge badge-method badge-get">GET</span></td><td><code>/api/config/quality-gates</code></td><td>List quality gates</td></tr>
+        <tr><td><span class="badge badge-method badge-put">PUT</span></td><td><code>/api/config/quality-gates</code></td><td>Update quality gates</td></tr>
+        <tr><td><span class="badge badge-method badge-get">GET</span></td><td><code>/api/config/backend</code></td><td>Get current backend (v1/v2)</td></tr>
+        <tr><td><span class="badge badge-method badge-put">PUT</span></td><td><code>/api/config/backend</code></td><td>Switch backend version</td></tr>
+        <tr class="table-section-row"><td colspan="3">Chat</td></tr>
+        <tr><td><span class="badge badge-method badge-ws">WS</span></td><td><code>/ws/chat</code></td><td>Bidirectional chat with orchestrator</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 class="reveal">WebSocket Protocol</h3>
+  <h4>Client &rarr; Server</h4>
+  <div class="code-block reveal"><div class="terminal-dots"><span></span><span></span><span></span></div><span class="lang-tag">json</span><button class="copy-btn">Copy</button><pre>{
+  "type": "message",
+  "content": "Build a REST API for user management",
+  "pipeline_id": "optional-existing-pipeline-id"
+}</pre></div>
+  <h4>Server &rarr; Client</h4>
+  <div class="code-block reveal"><div class="terminal-dots"><span></span><span></span><span></span></div><span class="lang-tag">json</span><button class="copy-btn">Copy</button><pre>{
+  "type": "chat_event",
+  "kind": "assistant",
+  "content": "I'll start by analyzing your requirements...",
+  "timestamp": "2025-01-15T10:30:00Z",
+  "agent": "orchestrator",
+  "phase": "INTAKE",
+  "metadata": {}
+}</pre></div>
+
+  <h3 class="reveal">SSE Pipeline Events</h3>
+  <div class="code-block reveal"><div class="terminal-dots"><span></span><span></span><span></span></div><span class="lang-tag">sse</span><button class="copy-btn">Copy</button><pre>event: phase_change
+data: {"phase": "REQUIREMENTS", "agent": "requirements-analyst", "status": "running"}
+
+event: artifact_created
+data: {"path": "requirements.md", "phase": "REQUIREMENTS"}
+
+event: gate_result
+data: {"phase": "CODE_REVIEW", "passed": false, "reason": "2 CRITICAL findings"}
+
+event: pipeline_complete
+data: {"completed": true, "phases_passed": 11}</pre></div>
+
+  <h3 class="reveal">cURL Examples</h3>
+  <div class="code-block reveal"><div class="terminal-dots"><span></span><span></span><span></span></div><span class="lang-tag">shell</span><button class="copy-btn">Copy</button><pre># Start a pipeline
+curl -X POST http://localhost:8000/api/pipeline \
+  -H "Content-Type: application/json" \
+  -d '{"request": "Build a REST API for inventory management"}'
+
+# Check status
+curl http://localhost:8000/api/pipeline/abc123
+
+# Invoke an agent directly
+curl -X POST http://localhost:8000/api/agents/architect/invoke \
+  -H "Content-Type: application/json" \
+  -d '{"prompt": "Design a caching layer for the API"}'</pre></div>
+</section>
+<div class="section-divider"></div>
+
+<!-- ══════════ SECTION 10: TOOLS & MCP ══════════ -->
+<section id="tools-mcp">
+  <h2 class="reveal">Tools &amp; MCP Servers</h2>
+  <p class="reveal">PocketEngineer never hardcodes external tools. Two registries define availability. All tools are <strong>optional</strong> — missing tools degrade gracefully.</p>
+
+  <h3 class="reveal">Tool Registry <code>shared/tools.yaml</code></h3>
+  <div class="table-wrap reveal">
+    <table><thead><tr><th>Tool</th><th>Command</th><th>Description</th><th>Used By</th></tr></thead><tbody>
+      <tr><td><strong>eslint</strong></td><td><code>npx eslint</code></td><td>JS/TS linting</td><td>code-reviewer, implementer</td></tr>
+      <tr><td><strong>prettier</strong></td><td><code>npx prettier --check</code></td><td>Code formatting</td><td>code-reviewer, implementer</td></tr>
+      <tr><td><strong>pytest</strong></td><td><code>python -m pytest</code></td><td>Python test runner</td><td>test-engineer</td></tr>
+      <tr><td><strong>jest</strong></td><td><code>npx jest</code></td><td>JS/TS test runner</td><td>test-engineer</td></tr>
+      <tr><td><strong>ruff</strong></td><td><code>ruff check</code></td><td>Python linting</td><td>code-reviewer, implementer</td></tr>
+      <tr><td><strong>mypy</strong></td><td><code>mypy</code></td><td>Python type checker</td><td>code-reviewer</td></tr>
+      <tr><td><strong>bandit</strong></td><td><code>bandit -r</code></td><td>Python security scanner</td><td>security-auditor</td></tr>
+      <tr><td><strong>trivy</strong></td><td><code>trivy fs</code></td><td>Vulnerability scanner</td><td>security-auditor, devops-engineer</td></tr>
+      <tr><td><strong>npm-audit</strong></td><td><code>npm audit</code></td><td>Node.js dependency audit</td><td>security-auditor</td></tr>
+      <tr><td><strong>docker</strong></td><td><code>docker</code></td><td>Container management</td><td>devops-engineer</td></tr>
+      <tr><td><strong>hadolint</strong></td><td><code>hadolint</code></td><td>Dockerfile linting</td><td>devops-engineer, code-reviewer</td></tr>
+    </tbody></table>
+  </div>
+
+  <h3 class="reveal">MCP Server Registry <code>shared/mcp-servers.yaml</code></h3>
+  <div class="table-wrap reveal">
+    <table><thead><tr><th>Server</th><th>Package</th><th>Description</th><th>Used By</th></tr></thead><tbody>
+      <tr><td><strong>github</strong></td><td><code>@modelcontextprotocol/server-github</code></td><td>GitHub API access</td><td>devops, code-reviewer, PM</td></tr>
+      <tr><td><strong>filesystem</strong></td><td><code>@modelcontextprotocol/server-filesystem</code></td><td>Sandboxed workspace access</td><td>all agents</td></tr>
+      <tr><td><strong>postgres</strong></td><td><code>@modelcontextprotocol/server-postgres</code></td><td>PostgreSQL access</td><td>architect, implementer, SRE</td></tr>
+      <tr><td><strong>slack</strong></td><td><code>@modelcontextprotocol/server-slack</code></td><td>Slack integration</td><td>PM, orchestrator</td></tr>
+      <tr><td><strong>memory</strong></td><td><code>@modelcontextprotocol/server-memory</code></td><td>Cross-phase KV store</td><td>orchestrator, req-analyst, architect</td></tr>
+    </tbody></table>
+  </div>
+
+  <h3 class="reveal">Adding a New Tool</h3>
+  <div class="code-block reveal"><div class="terminal-dots"><span></span><span></span><span></span></div><span class="lang-tag">yaml</span><button class="copy-btn">Copy</button><pre># Append to shared/tools.yaml under 'tools:'
+  black:
+    command: "black --check"
+    description: "Python code formatter"
+    used_by: [code-reviewer, implementer]
+    optional: true</pre></div>
+
+  <h3 class="reveal">Adding a New MCP Server</h3>
+  <div class="code-block reveal"><div class="terminal-dots"><span></span><span></span><span></span></div><span class="lang-tag">yaml</span><button class="copy-btn">Copy</button><pre># Append to shared/mcp-servers.yaml under 'servers:'
+  redis:
+    command: "npx"
+    args: ["-y", "@modelcontextprotocol/server-redis"]
+    env:
+      REDIS_URL: "${REDIS_URL}"
+    description: "Redis cache access"
+    used_by: [implementer, sre-engineer]
+    optional: true</pre></div>
+  <p class="reveal">After adding, run <code>python scripts/sync-agents.py</code> to update Claude Code agent definitions.</p>
+</section>
+<div class="section-divider"></div>
+
+<!-- ══════════ SECTION 11: WORKSPACE ══════════ -->
+<section id="workspace">
+  <h2 class="reveal">Workspace &amp; Artifacts</h2>
+  <p class="reveal">All project artifacts are written under <code>workspace/</code>. Agents must not write outside this directory.</p>
+
+  <h3 class="reveal">Workspace Structure</h3>
+  <div class="dir-tree reveal">workspace/
+├── <span class="folder">.tracking/</span>
+│   ├── pipeline-state.json   <span class="comment"># Pipeline execution state</span>
+│   ├── tasks.json            <span class="comment"># Task backlog &amp; status</span>
+│   └── audit-log.jsonl       <span class="comment"># Append-only audit trail</span>
+├── requirements.md           <span class="comment"># REQUIREMENTS</span>
+├── user-stories.md           <span class="comment"># REQUIREMENTS</span>
+├── system-design.md          <span class="comment"># ARCHITECTURE</span>
+├── api-contracts.md          <span class="comment"># ARCHITECTURE</span>
+├── <span class="folder">src/</span>                      <span class="comment"># IMPLEMENTATION</span>
+├── code-review-report.md     <span class="comment"># CODE_REVIEW</span>
+├── <span class="folder">tests/</span>                    <span class="comment"># TESTING</span>
+├── coverage-report.md        <span class="comment"># TESTING</span>
+├── security-report.md        <span class="comment"># SECURITY</span>
+├── README.md                 <span class="comment"># DOCUMENTATION</span>
+├── Dockerfile                <span class="comment"># DEVOPS</span>
+└── <span class="folder">monitoring/</span>               <span class="comment"># MONITORING</span></div>
+
+  <h3 class="reveal">Pipeline State</h3>
+  <div class="code-block reveal"><div class="terminal-dots"><span></span><span></span><span></span></div><span class="lang-tag">json</span><button class="copy-btn">Copy</button><pre>{
+  "pipelineId": "pipe-20250115-abc123",
+  "projectName": "Inventory API",
+  "request": "Build a REST API for inventory management",
+  "currentPhase": "TESTING",
+  "completedPhases": ["INTAKE", "REQUIREMENTS", "ARCHITECTURE", "IMPLEMENTATION", "CODE_REVIEW"],
+  "phaseResults": {
+    "INTAKE": { "status": "completed", "passed": true, "completedAt": "..." }
+  },
+  "cycleCount": 1,
+  "blockers": [],
+  "startedAt": "2025-01-15T10:00:00Z",
+  "updatedAt": "2025-01-15T10:45:00Z"
+}</pre></div>
+  <p class="reveal">Enables <strong>crash recovery</strong> — the orchestrator resumes from the last completed phase.</p>
+
+  <h3 class="reveal">Task Tracking</h3>
+  <div class="code-block reveal"><div class="terminal-dots"><span></span><span></span><span></span></div><span class="lang-tag">json</span><button class="copy-btn">Copy</button><pre>{
+  "tasks": [
+    {
+      "id": "TASK-001",
+      "title": "Implement user authentication endpoint",
+      "status": "completed",
+      "assignee": "implementer",
+      "priority": "high",
+      "phase": "IMPLEMENTATION"
+    }
+  ]
+}</pre></div>
+
+  <h3 class="reveal">Audit Log</h3>
+  <div class="code-block reveal"><div class="terminal-dots"><span></span><span></span><span></span></div><span class="lang-tag">jsonl</span><button class="copy-btn">Copy</button><pre>{"timestamp":"...","event":"pipeline_started","agent":"orchestrator","data":{...}}
+{"timestamp":"...","event":"phase_completed","agent":"requirements-analyst","phase":"REQUIREMENTS"}
+{"timestamp":"...","event":"gate_failed","agent":"code-reviewer","phase":"CODE_REVIEW","reason":"2 CRITICAL findings"}
+{"timestamp":"...","event":"remediation_started","agent":"implementer","cycle":2}</pre></div>
+</section>
+<div class="section-divider"></div>
+
+<!-- ══════════ SECTION 12: CONFIGURATION ══════════ -->
+<section id="configuration">
+  <h2 class="reveal">Configuration</h2>
+  <p class="reveal">All config in <code>shared/</code> and <code>.claude/settings.json</code>. No code changes needed to customize.</p>
+
+  <h3 class="reveal">agents.yaml</h3>
+  <div class="code-block reveal"><div class="terminal-dots"><span></span><span></span><span></span></div><span class="lang-tag">yaml</span><button class="copy-btn">Copy</button><pre>agents:
+  agent-name:
+    display_name: "Human-Readable Name"
+    model: opus | sonnet | haiku
+    role: "One-line role description"
+    tools: [Read, Write, Edit, Glob, Grep, Bash]
+    constraints:
+      - "Rule the agent must follow"
+    prompt_file: "shared/prompts/agent-name.md"
+    phases: [PHASE_NAME]</pre></div>
+
+  <h3 class="reveal">quality-gates.yaml</h3>
+  <div class="code-block reveal"><div class="terminal-dots"><span></span><span></span><span></span></div><span class="lang-tag">yaml</span><button class="copy-btn">Copy</button><pre>phases:
+  PHASE_NAME:
+    display_name: "Human Name"
+    description: "What this phase does"
+    depends_on: [PRIOR_PHASE]
+    agent: agent-name
+    artifacts:
+      - path: "artifact-path"
+        description: "What this artifact is"
+    gate:
+      condition: "Pass/fail rule"
+      on_failure: "What to do when it fails"</pre></div>
+
+  <h3 class="reveal">Environment Variables</h3>
+  <div class="table-wrap reveal">
+    <table><thead><tr><th>Variable</th><th>Description</th><th>Required</th></tr></thead><tbody>
+      <tr><td><code>ANTHROPIC_API_KEY</code></td><td>Claude API key (V2/API mode)</td><td>V2, API</td></tr>
+      <tr><td><code>POCKET_ENGINEER_ROOT</code></td><td>Project root override</td><td>No</td></tr>
+      <tr><td><code>WORKSPACE_DIR</code></td><td>Workspace directory override</td><td>No</td></tr>
+      <tr><td><code>GITHUB_TOKEN</code></td><td>GitHub API token (MCP)</td><td>No</td></tr>
+      <tr><td><code>DATABASE_URL</code></td><td>PostgreSQL connection string (MCP)</td><td>No</td></tr>
+      <tr><td><code>SLACK_BOT_TOKEN</code></td><td>Slack bot token (MCP)</td><td>No</td></tr>
+      <tr><td><code>PE_API_HOST</code></td><td>API server host (default 127.0.0.1)</td><td>No</td></tr>
+      <tr><td><code>PE_API_PORT</code></td><td>API server port (default 8000)</td><td>No</td></tr>
+    </tbody></table>
+  </div>
+</section>
+<div class="section-divider"></div>
+
+<!-- ══════════ SECTION 13: SECURITY ══════════ -->
+<section id="security">
+  <h2 class="reveal">Security</h2>
+  <p class="reveal">PocketEngineer includes API key authentication, rate limiting, security headers, and input validation. In development mode (no API key configured), all protections except input validation are bypassed for convenience.</p>
+
+  <h3 class="reveal">Authentication</h3>
+  <p class="reveal">Set the <code>PE_API_KEY</code> environment variable to enable authentication. All API endpoints require a valid key via the <code>X-API-Key</code> header or <code>api_key</code> query parameter. WebSocket connections authenticate via <code>api_key</code> query param. SSE streams inherit auth from the parent request.</p>
+  <p class="reveal">For admin-only endpoints (config mutation), set <code>PE_ADMIN_KEY</code> for a separate admin key. If unset, <code>PE_API_KEY</code> is used for admin endpoints too.</p>
+  <p class="reveal">When <code>PE_API_KEY</code> is not set, the API runs in <strong>unauthenticated dev mode</strong> — all requests are allowed with a startup warning.</p>
+
+  <h3 class="reveal">Security Environment Variables</h3>
+  <div class="table-wrap reveal">
+    <table><thead><tr><th>Variable</th><th>Description</th><th>Default</th></tr></thead><tbody>
+      <tr><td><code>PE_API_KEY</code></td><td>API key for all endpoints. Unset = dev mode.</td><td>Unset (dev mode)</td></tr>
+      <tr><td><code>PE_ADMIN_KEY</code></td><td>Separate admin key for config mutation endpoints</td><td>Falls back to PE_API_KEY</td></tr>
+      <tr><td><code>PE_API_HOST</code></td><td>Bind address for the API server</td><td>127.0.0.1</td></tr>
+      <tr><td><code>PE_CORS_ORIGINS</code></td><td>Comma-separated allowed CORS origins</td><td>localhost:3000,5173,5174</td></tr>
+      <tr><td><code>PE_ENABLE_HSTS</code></td><td>Enable Strict-Transport-Security header</td><td>false</td></tr>
+      <tr><td><code>PE_MAX_WS_CONNECTIONS</code></td><td>Maximum simultaneous WebSocket connections</td><td>50</td></tr>
+    </tbody></table>
+  </div>
+
+  <h3 class="reveal">Rate Limiting</h3>
+  <p class="reveal">Rate limits are enforced per IP address using <code>slowapi</code>.</p>
+  <div class="table-wrap reveal">
+    <table><thead><tr><th>Endpoint</th><th>Limit</th></tr></thead><tbody>
+      <tr><td><code>POST /api/pipeline</code></td><td>5 requests/minute</td></tr>
+      <tr><td><code>POST /api/agents/{name}/invoke</code></td><td>10 requests/minute</td></tr>
+      <tr><td><code>PUT /api/config/*</code></td><td>10 requests/minute</td></tr>
+      <tr><td>WebSocket messages</td><td>30 messages/minute per connection</td></tr>
+    </tbody></table>
+  </div>
+
+  <h3 class="reveal">Security Headers</h3>
+  <p class="reveal">Every response includes the following security headers:</p>
+  <ul class="reveal">
+    <li><code>X-Content-Type-Options: nosniff</code></li>
+    <li><code>X-Frame-Options: DENY</code></li>
+    <li><code>X-XSS-Protection: 1; mode=block</code></li>
+    <li><code>Referrer-Policy: strict-origin-when-cross-origin</code></li>
+    <li><code>Permissions-Policy: camera=(), microphone=(), geolocation=()</code></li>
+    <li><code>Strict-Transport-Security</code> (opt-in via <code>PE_ENABLE_HSTS</code>)</li>
+  </ul>
+
+  <h3 class="reveal">Input Validation</h3>
+  <ul class="reveal">
+    <li><strong>Path traversal defense:</strong> <code>..</code> segments and absolute paths are rejected in artifact endpoints</li>
+    <li><strong>Command allowlisting:</strong> Tool and MCP server commands reject shell metacharacters (<code>; &amp; | ` $ ( ) { } ! \</code>)</li>
+    <li><strong>Message size limits:</strong> Pipeline requests max 10,000 chars, agent prompts max 50,000 chars, WS messages max 50,000 chars</li>
+    <li><strong>Agent name validation:</strong> Must match <code>^[a-z][a-z0-9_-]{0,63}$</code></li>
+    <li><strong>Artifact size limit:</strong> 5 MB max for artifact reads</li>
+  </ul>
+
+  <h3 class="reveal">CORS Configuration</h3>
+  <p class="reveal">CORS is configured with explicit method and header allowlists. Allowed methods: <code>GET, POST, PUT, DELETE, OPTIONS</code>. Allowed headers: <code>Content-Type, X-API-Key, Authorization</code>. Origins are configurable via the <code>PE_CORS_ORIGINS</code> env var (comma-separated list).</p>
+
+  <h3 class="reveal">WebSocket Security</h3>
+  <ul class="reveal">
+    <li><strong>Authentication:</strong> <code>api_key</code> query parameter required when <code>PE_API_KEY</code> is set. Rejected with close code 4003.</li>
+    <li><strong>Connection limits:</strong> Max 50 connections (configurable via <code>PE_MAX_WS_CONNECTIONS</code>). Rejected with close code 1013.</li>
+    <li><strong>Message rate limiting:</strong> 30 messages per minute per connection.</li>
+    <li><strong>Auto wss:// upgrade:</strong> The UI auto-detects <code>https:</code> and uses <code>wss://</code>.</li>
+  </ul>
+
+  <h3 class="reveal">Production Deployment Checklist</h3>
+  <div class="collapsible reveal"><div class="collapsible-header" onclick="toggleCollapsible(this)"><span class="arrow">&#9654;</span><span class="title">Deployment security checklist</span></div>
+  <div class="collapsible-body">
+    <ul>
+      <li>Set <code>PE_API_KEY</code> to a strong random value (e.g. <code>openssl rand -hex 32</code>)</li>
+      <li>Set <code>PE_ADMIN_KEY</code> to a separate admin key</li>
+      <li>Configure <code>PE_CORS_ORIGINS</code> to your specific domains</li>
+      <li>Use a reverse proxy (nginx, Caddy) for TLS termination</li>
+      <li>Enable HSTS: <code>PE_ENABLE_HSTS=true</code></li>
+      <li>Keep the default localhost binding (<code>PE_API_HOST=127.0.0.1</code>) behind the reverse proxy</li>
+      <li>Review <code>shared/tools.yaml</code> and <code>shared/mcp-servers.yaml</code> for any unauthorized entries</li>
+      <li>Set <code>PE_MAX_WS_CONNECTIONS</code> appropriate to your expected load</li>
+    </ul>
+  </div></div>
+</section>
+<div class="section-divider"></div>
+
+<!-- ══════════ SECTION 14: ADVANCED ══════════ -->
+<section id="advanced">
+  <h2 class="reveal">Advanced Usage</h2>
+
+  <h3 class="reveal">Direct Agent Invocation</h3>
+  <div class="code-block reveal"><div class="terminal-dots"><span></span><span></span><span></span></div><span class="lang-tag">shell</span><button class="copy-btn">Copy</button><pre># Via SDK CLI
+pocket-engineer agent security-auditor "Audit for SQL injection"
+
+# Via API
+curl -X POST http://localhost:8000/api/agents/test-engineer/invoke \
+  -H "Content-Type: application/json" \
+  -d '{"prompt": "Write integration tests for /api/users"}'
+
+# Via Claude Code
+@security-auditor "Check all dependencies for known CVEs"</pre></div>
+
+  <h3 class="reveal">Customizing Agent Prompts</h3>
+  <p class="reveal">Edit any file in <code>shared/prompts/*.md</code> to customize agent behavior. Run <code>python scripts/sync-agents.py</code> after editing to regenerate Claude Code agent definitions.</p>
+
+  <h3 class="reveal">Custom Quality Gates</h3>
+  <div class="code-block reveal"><div class="terminal-dots"><span></span><span></span><span></span></div><span class="lang-tag">yaml</span><button class="copy-btn">Copy</button><pre>  TESTING:
+    depends_on: [CODE_REVIEW]
+    agent: test-engineer
+    artifacts:
+      - path: "tests/"
+      - path: "coverage-report.md"
+    gate:
+      condition: "Coverage >= 80%"
+      description: "Minimum 80% test coverage required"
+      on_failure: "Re-invoke test-engineer to add more tests"</pre></div>
+
+  <h3 class="reveal">Adding a New Agent</h3>
+  <div class="glass-card reveal">
+    <ol>
+      <li>Add definition to <code>shared/agents.yaml</code></li>
+      <li>Create prompt at <code>shared/prompts/&lt;name&gt;.md</code></li>
+      <li>Add phase in <code>shared/quality-gates.yaml</code></li>
+      <li>Run <code>python scripts/sync-agents.py</code></li>
+    </ol>
+  </div>
+
+  <div class="code-block reveal"><div class="terminal-dots"><span></span><span></span><span></span></div><span class="lang-tag">yaml</span><button class="copy-btn">Copy</button><pre>  performance-tester:
+    display_name: "Performance Tester"
+    model: sonnet
+    role: "Load testing, benchmarks, bottleneck identification"
+    tools: [Read, Write, Edit, Glob, Grep, Bash]
+    constraints:
+      - "Produces performance-report.md"
+    prompt_file: "shared/prompts/performance-tester.md"
+    phases: [PERFORMANCE_TESTING]</pre></div>
+</section>
+<div class="section-divider"></div>
+
+<!-- ══════════ SECTION 15: TROUBLESHOOTING ══════════ -->
+<section id="troubleshooting">
+  <h2 class="reveal">Troubleshooting</h2>
+
+  <div class="collapsible reveal"><div class="collapsible-header" onclick="toggleCollapsible(this)"><span class="arrow">&#9654;</span><span class="title">Pipeline stuck — not advancing</span></div>
+  <div class="collapsible-body">
+    <p><strong>Cause:</strong> Quality gate failing or missing artifacts.</p>
+    <ol><li>Check <code>workspace/.tracking/pipeline-state.json</code> for current phase and blockers</li><li>Verify required artifacts exist in <code>workspace/</code></li><li>Check the relevant report for CRITICAL findings</li><li>The pipeline may be in a remediation cycle — check <code>cycleCount</code></li></ol>
+  </div></div>
+
+  <div class="collapsible reveal"><div class="collapsible-header" onclick="toggleCollapsible(this)"><span class="arrow">&#9654;</span><span class="title">Agent not found / invocation error</span></div>
+  <div class="collapsible-body">
+    <ol><li>Run <code>pocket-engineer config</code> to see loaded agents</li><li>Run <code>python scripts/sync-agents.py</code> to regenerate agent definitions</li><li>Verify agent exists in <code>shared/agents.yaml</code></li></ol>
+  </div></div>
+
+  <div class="collapsible reveal"><div class="collapsible-header" onclick="toggleCollapsible(this)"><span class="arrow">&#9654;</span><span class="title">API server won't start</span></div>
+  <div class="collapsible-body">
+    <ol><li>Install deps: <code>cd api && pip install -e .</code></li><li>Check port conflict: <code>netstat -an | grep 8000</code></li><li>Use different port: <code>PE_API_PORT=8001 python scripts/start-api.py</code></li></ol>
+  </div></div>
+
+  <div class="collapsible reveal"><div class="collapsible-header" onclick="toggleCollapsible(this)"><span class="arrow">&#9654;</span><span class="title">MCP server connection failure</span></div>
+  <div class="collapsible-body">
+    <p>All MCP servers are <code>optional: true</code> — won't block the pipeline. Check env vars are set and npx can access the package.</p>
+  </div></div>
+
+  <div class="collapsible reveal"><div class="collapsible-header" onclick="toggleCollapsible(this)"><span class="arrow">&#9654;</span><span class="title">External tool not available</span></div>
+  <div class="collapsible-body">
+    <p>All tools are optional — agents degrade gracefully. To install:</p>
+    <ul><li><code>npm install -g eslint prettier jest</code></li><li><code>pip install pytest ruff mypy bandit</code></li><li><code>brew install trivy hadolint</code></li></ul>
+  </div></div>
+
+  <h3 class="reveal">Resetting State</h3>
+  <div class="code-block reveal"><div class="terminal-dots"><span></span><span></span><span></span></div><span class="lang-tag">shell</span><button class="copy-btn">Copy</button><pre># Delete tracking (keeps artifacts)
+rm workspace/.tracking/pipeline-state.json workspace/.tracking/tasks.json
+
+# Full reset
+rm -rf workspace/* && mkdir -p workspace/.tracking</pre></div>
+
+  <h3 class="reveal">Log Locations</h3>
+  <div class="table-wrap reveal">
+    <table><thead><tr><th>Log</th><th>Location</th><th>Format</th></tr></thead><tbody>
+      <tr><td>Pipeline state</td><td><code>workspace/.tracking/pipeline-state.json</code></td><td>JSON</td></tr>
+      <tr><td>Task backlog</td><td><code>workspace/.tracking/tasks.json</code></td><td>JSON</td></tr>
+      <tr><td>Audit log</td><td><code>workspace/.tracking/audit-log.jsonl</code></td><td>JSONL</td></tr>
+      <tr><td>API server</td><td>stdout (uvicorn)</td><td>Structured text</td></tr>
+      <tr><td>SDK CLI</td><td>stdout (Rich console)</td><td>Formatted text</td></tr>
+    </tbody></table>
+  </div>
+</section>
+
+<!-- Footer -->
+<div class="section-divider"></div>
+<div class="footer">
+  <p style="color:var(--gold);font-weight:600;font-size:.9rem;letter-spacing:1px">POCKETENGINEER</p>
+  <p>Multi-Agent SDLC Orchestration</p>
+  <p>11 Agents &middot; 11 Phases &middot; 3 Delivery Modes</p>
+</div>
+
+</div><!-- /.main -->
+
+<!-- ═══════════════════════════════════════════════════════════════
+     JAVASCRIPT
+     ═══════════════════════════════════════════════════════════════ -->
+<script>
+/* ─── Particle background ─── */
+(function(){
+  const c=document.getElementById('bg-canvas'),ctx=c.getContext('2d');
+  let w,h,particles=[];
+  function resize(){w=c.width=window.innerWidth;h=c.height=window.innerHeight}
+  window.addEventListener('resize',resize);resize();
+  class P{
+    constructor(){this.reset()}
+    reset(){this.x=Math.random()*w;this.y=Math.random()*h;this.vx=(Math.random()-.5)*.15;this.vy=(Math.random()-.5)*.15;this.r=Math.random()*1.5+.5;this.a=Math.random()*.3+.05;this.life=Math.random()*600+200;this.age=0}
+    update(){this.x+=this.vx;this.y+=this.vy;this.age++;if(this.age>this.life||this.x<-10||this.x>w+10||this.y<-10||this.y>h+10)this.reset()}
+    draw(){const fade=1-this.age/this.life;ctx.beginPath();ctx.arc(this.x,this.y,this.r,0,Math.PI*2);ctx.fillStyle=`rgba(201,168,76,${this.a*fade})`;ctx.fill()}
+  }
+  for(let i=0;i<80;i++)particles.push(new P());
+  function drawLines(){
+    for(let i=0;i<particles.length;i++){
+      for(let j=i+1;j<particles.length;j++){
+        const dx=particles[i].x-particles[j].x,dy=particles[i].y-particles[j].y,d=Math.sqrt(dx*dx+dy*dy);
+        if(d<120){ctx.beginPath();ctx.moveTo(particles[i].x,particles[i].y);ctx.lineTo(particles[j].x,particles[j].y);ctx.strokeStyle=`rgba(201,168,76,${.04*(1-d/120)})`;ctx.stroke()}
+      }
+    }
+  }
+  function loop(){ctx.clearRect(0,0,w,h);particles.forEach(p=>{p.update();p.draw()});drawLines();requestAnimationFrame(loop)}
+  loop();
+})();
+
+/* ─── Collapsible ─── */
+function toggleCollapsible(header){
+  header.classList.toggle('open');
+  const body=header.nextElementSibling;
+  if(body.classList.contains('open')){body.style.maxHeight=0;body.style.padding='0 1.25rem';setTimeout(()=>body.classList.remove('open'),400)}
+  else{body.classList.add('open');body.style.maxHeight=body.scrollHeight+40+'px';body.style.padding='1.25rem'}
+}
+
+/* ─── Tabs ─── */
+document.querySelectorAll('.tab-headers').forEach(h=>{
+  h.querySelectorAll('button').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      const id=btn.dataset.tab,container=h.parentElement;
+      container.querySelectorAll('.tab-headers button').forEach(b=>b.classList.remove('active'));
+      container.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));
+      btn.classList.add('active');document.getElementById(id).classList.add('active');
+    });
+  });
+});
+
+/* ─── Copy to clipboard ─── */
+document.querySelectorAll('.copy-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    const pre=btn.closest('.code-block').querySelector('pre');
+    navigator.clipboard.writeText(pre.textContent).then(()=>{
+      btn.textContent='Copied!';btn.classList.add('copied');
+      setTimeout(()=>{btn.textContent='Copy';btn.classList.remove('copied')},2000);
+    });
+  });
+});
+
+/* ─── Scroll spy ─── */
+const sections=document.querySelectorAll('section[id]');
+const navLinks=document.querySelectorAll('.sidebar nav a');
+function updateNav(){
+  let cur='';
+  sections.forEach(s=>{if(window.scrollY>=s.offsetTop-150)cur=s.id});
+  navLinks.forEach(l=>l.classList.toggle('active',l.getAttribute('href')==='#'+cur));
+}
+window.addEventListener('scroll',updateNav,{passive:true});updateNav();
+
+/* ─── Progress bar ─── */
+const bar=document.getElementById('progressBar');
+window.addEventListener('scroll',()=>{
+  const h=document.documentElement.scrollHeight-window.innerHeight;
+  bar.style.width=(window.scrollY/h*100)+'%';
+},{passive:true});
+
+/* ─── Back to top ─── */
+const btt=document.getElementById('backToTop');
+window.addEventListener('scroll',()=>{btt.classList.toggle('visible',window.scrollY>600)},{passive:true});
+btt.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
+
+/* ─── Hamburger ─── */
+const hamburger=document.getElementById('hamburger'),sidebar=document.getElementById('sidebar'),overlay=document.getElementById('sidebarOverlay');
+hamburger.addEventListener('click',()=>{sidebar.classList.toggle('open');overlay.classList.toggle('open')});
+overlay.addEventListener('click',()=>{sidebar.classList.remove('open');overlay.classList.remove('open')});
+navLinks.forEach(l=>l.addEventListener('click',()=>{if(window.innerWidth<=860){sidebar.classList.remove('open');overlay.classList.remove('open')}}));
+
+/* ─── Reveal on scroll ─── */
+const observer=new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');observer.unobserve(e.target)}});
+},{threshold:.1,rootMargin:'0px 0px -40px 0px'});
+document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
+
+/* ─── Animated counters ─── */
+document.querySelectorAll('[data-count]').forEach(el=>{
+  const target=+el.dataset.count;let current=0;
+  const obs=new IntersectionObserver(([e])=>{
+    if(e.isIntersecting){
+      const step=()=>{current++;el.textContent=current;if(current<target)requestAnimationFrame(step)};
+      step();obs.unobserve(el);
+    }
+  },{threshold:.5});
+  obs.observe(el);
+});
+</script>
+</body>
+</html>
