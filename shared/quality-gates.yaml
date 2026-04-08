@@ -1,0 +1,127 @@
+# PocketEngineer Quality Gate Definitions
+# The orchestrator evaluates these gates before advancing the pipeline.
+# A phase cannot start until all depends_on phases have passed.
+
+phases:
+  INTAKE:
+    display_name: "Intake"
+    description: "Receive and validate project input, initialize pipeline state"
+    depends_on: []
+    agent: orchestrator
+    artifacts:
+      - path: ".tracking/pipeline-state.json"
+        description: "Initialized pipeline state with project metadata"
+    gate: null
+
+  REQUIREMENTS:
+    display_name: "Requirements Analysis"
+    description: "Elicit, clarify, and formalize requirements into structured artifacts"
+    depends_on: [INTAKE]
+    agent: requirements-analyst
+    artifacts:
+      - path: "requirements.md"
+        description: "Functional and non-functional requirements"
+      - path: "user-stories.md"
+        description: "User stories with acceptance criteria"
+    gate: null
+
+  ARCHITECTURE:
+    display_name: "Architecture Design"
+    description: "Produce system design, component breakdown, and API contracts"
+    depends_on: [REQUIREMENTS]
+    agent: architect
+    artifacts:
+      - path: "system-design.md"
+        description: "High-level system architecture and component diagram"
+      - path: "api-contracts.md"
+        description: "API endpoint definitions, request/response schemas"
+    gate: null
+
+  IMPLEMENTATION:
+    display_name: "Implementation"
+    description: "Write production source code based on architecture specifications"
+    depends_on: [ARCHITECTURE]
+    agent: implementer
+    artifacts:
+      - path: "src/"
+        description: "Source code files organized per architecture spec"
+    gate: null
+
+  CODE_REVIEW:
+    display_name: "Code Review"
+    description: "Static analysis, style checks, and manual code quality review"
+    depends_on: [IMPLEMENTATION]
+    agent: code-reviewer
+    artifacts:
+      - path: "code-review-report.md"
+        description: "Classified findings (CRITICAL, HIGH, MEDIUM, LOW, INFO)"
+    gate:
+      condition: "No CRITICAL findings"
+      description: "Pipeline halts if any CRITICAL severity issue is found in the review"
+      on_failure: "Re-invoke implementer with remediation instructions, then re-review"
+
+  TESTING:
+    display_name: "Testing"
+    description: "Write and execute tests, produce coverage report"
+    depends_on: [CODE_REVIEW]
+    agent: test-engineer
+    artifacts:
+      - path: "tests/"
+        description: "Unit, integration, and/or end-to-end test files"
+      - path: "coverage-report.md"
+        description: "Test coverage summary with pass/fail counts"
+    gate: null
+
+  SECURITY:
+    display_name: "Security Audit"
+    description: "Vulnerability scanning, dependency audit, security best-practice review"
+    depends_on: [TESTING]
+    agent: security-auditor
+    artifacts:
+      - path: "security-report.md"
+        description: "Security findings with severity and remediation guidance"
+    gate:
+      condition: "No CRITICAL findings"
+      description: "Pipeline halts if any CRITICAL vulnerability is found"
+      on_failure: "Re-invoke implementer with remediation instructions, then re-audit"
+
+  DOCUMENTATION:
+    display_name: "Documentation"
+    description: "Produce project documentation, API docs, and usage guides"
+    depends_on: [TESTING]
+    agent: technical-writer
+    artifacts:
+      - path: "README.md"
+        description: "Project README with setup, usage, and API reference"
+    gate: null
+
+  DEVOPS:
+    display_name: "DevOps"
+    description: "CI/CD pipeline configuration, containerization, deployment setup"
+    depends_on: [TESTING]
+    agent: devops-engineer
+    artifacts:
+      - path: "Dockerfile"
+        description: "Container image definition (or equivalent CI config)"
+    gate: null
+
+  MONITORING:
+    display_name: "Monitoring & Observability"
+    description: "Health checks, alerting rules, SLO definitions, runbooks"
+    depends_on: [SECURITY, DOCUMENTATION, DEVOPS]
+    agent: sre-engineer
+    artifacts:
+      - path: "monitoring/"
+        description: "Monitoring configuration, health checks, or alerting rules"
+    gate: null
+
+  DELIVERY:
+    display_name: "Delivery"
+    description: "Final validation that all phases passed, prepare for release"
+    depends_on: [MONITORING]
+    agent: orchestrator
+    artifacts: []
+    gate:
+      condition: "All prior gates passed"
+      description: "Orchestrator verifies every phase is complete and all gates are green"
+      on_failure: "Identify and re-run the earliest failing phase"

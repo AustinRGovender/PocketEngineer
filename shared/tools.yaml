@@ -1,0 +1,71 @@
+# PocketEngineer Pluggable Tool Registry
+# Agents consult this file before invoking any external CLI tool.
+# All tools are optional by default - agents degrade gracefully if a tool is unavailable.
+# To add a new tool, append an entry here. No code changes required.
+
+tools:
+  eslint:
+    command: "npx eslint"
+    description: "JavaScript/TypeScript linting"
+    used_by: [code-reviewer, implementer]
+    optional: true
+
+  prettier:
+    command: "npx prettier --check"
+    description: "Code formatting verification"
+    used_by: [code-reviewer, implementer]
+    optional: true
+
+  pytest:
+    command: "python -m pytest"
+    description: "Python test runner"
+    used_by: [test-engineer]
+    optional: true
+
+  jest:
+    command: "npx jest"
+    description: "JavaScript/TypeScript test runner"
+    used_by: [test-engineer]
+    optional: true
+
+  ruff:
+    command: "ruff check"
+    description: "Python linting"
+    used_by: [code-reviewer, implementer]
+    optional: true
+
+  mypy:
+    command: "mypy"
+    description: "Python static type checker"
+    used_by: [code-reviewer]
+    optional: true
+
+  bandit:
+    command: "bandit -r"
+    description: "Python security scanner"
+    used_by: [security-auditor]
+    optional: true
+
+  trivy:
+    command: "trivy fs"
+    description: "Vulnerability scanner for filesystems and container images"
+    used_by: [security-auditor, devops-engineer]
+    optional: true
+
+  npm-audit:
+    command: "npm audit"
+    description: "Node.js dependency vulnerability audit"
+    used_by: [security-auditor]
+    optional: true
+
+  docker:
+    command: "docker"
+    description: "Container build and management"
+    used_by: [devops-engineer]
+    optional: true
+
+  hadolint:
+    command: "hadolint"
+    description: "Dockerfile linting"
+    used_by: [devops-engineer, code-reviewer]
+    optional: true

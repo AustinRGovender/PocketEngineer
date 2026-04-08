@@ -1,0 +1,52 @@
+# Dependencies
+node_modules/
+.pnp.*
+.yarn/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+*.egg
+dist/
+build/
+.eggs/
+*.whl
+.venv/
+venv/
+env/
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Build artifacts
+ui/dist/
+.vite/
+*.tsbuildinfo
+
+# Test / coverage
+.coverage
+htmlcov/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Workspace runtime artifacts (regenerated per pipeline run)
+workspace/*
+!workspace/.tracking/
+workspace/.tracking/*
+!workspace/.tracking/.gitkeep
+
+# OS
+desktop.ini

@@ -1,0 +1,48 @@
+# PocketEngineer MCP Server Registry
+# Model Context Protocol servers provide structured tool access to agents.
+# All servers are optional - agents degrade gracefully if a server is unavailable.
+# Environment variables use ${VAR} syntax; actual values come from the runtime environment.
+
+servers:
+  github:
+    command: "npx"
+    args: ["-y", "@modelcontextprotocol/server-github"]
+    env:
+      GITHUB_TOKEN: "${GITHUB_TOKEN}"
+    description: "GitHub API access for repos, issues, PRs, and actions"
+    used_by: [devops-engineer, code-reviewer, project-manager]
+    optional: true
+
+  filesystem:
+    command: "npx"
+    args: ["-y", "@modelcontextprotocol/server-filesystem", "./workspace"]
+    env: {}
+    description: "Sandboxed filesystem access scoped to the workspace directory"
+    used_by: [all]
+    optional: true
+
+  postgres:
+    command: "npx"
+    args: ["-y", "@modelcontextprotocol/server-postgres"]
+    env:
+      DATABASE_URL: "${DATABASE_URL}"
+    description: "PostgreSQL database access for schema inspection and queries"
+    used_by: [architect, implementer, sre-engineer]
+    optional: true
+
+  slack:
+    command: "npx"
+    args: ["-y", "@modelcontextprotocol/server-slack"]
+    env:
+      SLACK_BOT_TOKEN: "${SLACK_BOT_TOKEN}"
+    description: "Slack integration for notifications and status updates"
+    used_by: [project-manager, orchestrator]
+    optional: true
+
+  memory:
+    command: "npx"
+    args: ["-y", "@modelcontextprotocol/server-memory"]
+    env: {}
+    description: "Persistent key-value memory for cross-phase context sharing"
+    used_by: [orchestrator, requirements-analyst, architect]
+    optional: true

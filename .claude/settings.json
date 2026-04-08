@@ -1,0 +1,30 @@
+{
+  "permissions": {
+    "allow": [
+      "Read",
+      "Write",
+      "Edit",
+      "Glob",
+      "Grep",
+      "Bash(git:*)",
+      "Bash(python:*)",
+      "Bash(pip:*)",
+      "Bash(npm:*)",
+      "Bash(npx:*)",
+      "Bash(node:*)",
+      "Bash(uvicorn:*)",
+      "Bash(ls:*)",
+      "Bash(mkdir:*)",
+      "Bash(cat:*)",
+      "Agent",
+      "WebSearch",
+      "WebFetch",
+      "AskUserQuestion",
+      "mcp__*"
+    ]
+  },
+  "env": {
+    "POCKET_ENGINEER_ROOT": ".",
+    "WORKSPACE_DIR": "./workspace"
+  }
+}

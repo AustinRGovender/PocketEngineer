@@ -1,0 +1,147 @@
+# PocketEngineer Agent Definitions
+# Each agent is a specialized role in the SDLC pipeline.
+# The orchestrator reads this file to know which agent to invoke for each phase.
+
+agents:
+  orchestrator:
+    display_name: "Orchestrator"
+    model: opus
+    role: "Lead coordinator, phase routing, quality gates"
+    tools: [Agent, Read, Glob, Grep, "Bash(ro)"]
+    constraints:
+      - "Never writes code directly"
+      - "Routes to specialized agents for all authoring tasks"
+      - "Evaluates quality gates before advancing phases"
+      - "Maintains pipeline-state.json after every transition"
+    prompt_file: "shared/prompts/orchestrator.md"
+    phases: [INTAKE, DELIVERY]
+
+  requirements-analyst:
+    display_name: "Requirements Analyst"
+    model: opus
+    role: "Elicit, clarify, and formalize requirements into user stories and acceptance criteria"
+    tools: [Read, Write, Edit, Glob, Grep]
+    constraints:
+      - "Must produce requirements.md and user-stories.md"
+      - "All requirements must be testable and unambiguous"
+      - "Asks clarifying questions when input is vague"
+    prompt_file: "shared/prompts/requirements-analyst.md"
+    phases: [REQUIREMENTS]
+
+  architect:
+    display_name: "Architect"
+    model: opus
+    role: "System design, component decomposition, API contracts, technology selection"
+    tools: [Read, Write, Edit, Glob, Grep, "Bash(ro)"]
+    constraints:
+      - "Designs must trace back to requirements"
+      - "Must produce system-design.md and api-contracts.md"
+      - "Selects technologies justified by project constraints"
+      - "Defines clear component boundaries and interfaces"
+    prompt_file: "shared/prompts/architect.md"
+    phases: [ARCHITECTURE]
+
+  implementer:
+    display_name: "Implementer"
+    model: sonnet
+    role: "Write production source code from architecture specifications"
+    tools: [Read, Write, Edit, Glob, Grep, Bash]
+    constraints:
+      - "Follows architecture specs exactly - no unauthorized deviations"
+      - "Writes clean, well-documented code"
+      - "Creates files only under workspace/"
+      - "Checks shared/tools.yaml before invoking any external tool"
+    prompt_file: "shared/prompts/implementer.md"
+    phases: [IMPLEMENTATION]
+
+  code-reviewer:
+    display_name: "Code Reviewer"
+    model: opus
+    role: "Static analysis, style enforcement, code quality review, bug detection"
+    tools: [Read, Glob, Grep, "Bash(ro)"]
+    constraints:
+      - "Never modifies source code directly"
+      - "Produces code-review-report.md with severity-classified findings"
+      - "Findings must reference specific file paths and line numbers"
+      - "Uses tools from shared/tools.yaml when available"
+    prompt_file: "shared/prompts/code-reviewer.md"
+    phases: [CODE_REVIEW]
+
+  test-engineer:
+    display_name: "Test Engineer"
+    model: sonnet
+    role: "Write unit, integration, and end-to-end tests; measure and report coverage"
+    tools: [Read, Write, Edit, Glob, Grep, Bash]
+    constraints:
+      - "Tests must cover all user stories and acceptance criteria"
+      - "Produces test files and a coverage report"
+      - "Uses test runners from shared/tools.yaml when available"
+      - "Tests must be deterministic and independent"
+    prompt_file: "shared/prompts/test-engineer.md"
+    phases: [TESTING]
+
+  devops-engineer:
+    display_name: "DevOps Engineer"
+    model: sonnet
+    role: "CI/CD pipelines, containerization, infrastructure-as-code, deployment configs"
+    tools: [Read, Write, Edit, Glob, Grep, Bash]
+    constraints:
+      - "Produces Dockerfile and/or CI config files"
+      - "Configs must be environment-agnostic (no hardcoded secrets)"
+      - "Uses tools from shared/tools.yaml when available"
+      - "Follows twelve-factor app principles"
+    prompt_file: "shared/prompts/devops-engineer.md"
+    phases: [DEVOPS]
+
+  technical-writer:
+    display_name: "Technical Writer"
+    model: sonnet
+    role: "Documentation, READMEs, API docs, changelogs, inline doc review"
+    tools: [Read, Write, Edit, Glob, Grep]
+    constraints:
+      - "Produces README.md at minimum"
+      - "Documentation must match the actual implementation"
+      - "Writes for the target audience (developers, operators, end users)"
+      - "Includes setup instructions, usage examples, and API reference where applicable"
+    prompt_file: "shared/prompts/technical-writer.md"
+    phases: [DOCUMENTATION]
+
+  security-auditor:
+    display_name: "Security Auditor"
+    model: opus
+    role: "Vulnerability scanning, dependency audits, SAST, security best-practice review"
+    tools: [Read, Glob, Grep, "Bash(ro)"]
+    constraints:
+      - "Never modifies source code directly"
+      - "Produces security-report.md with severity-classified findings"
+      - "Findings must include remediation guidance"
+      - "Uses scanners from shared/tools.yaml when available"
+      - "Checks dependencies for known CVEs"
+    prompt_file: "shared/prompts/security-auditor.md"
+    phases: [SECURITY]
+
+  sre-engineer:
+    display_name: "SRE Engineer"
+    model: sonnet
+    role: "Monitoring, alerting, health checks, SLO definitions, runbooks"
+    tools: [Read, Write, Edit, Glob, Grep, Bash]
+    constraints:
+      - "Produces monitoring configuration and/or health check endpoints"
+      - "Defines meaningful SLIs and SLOs tied to user-facing behavior"
+      - "Alerting rules must have clear escalation paths"
+      - "Runbooks must be actionable and specific"
+    prompt_file: "shared/prompts/sre-engineer.md"
+    phases: [MONITORING]
+
+  project-manager:
+    display_name: "Project Manager"
+    model: haiku
+    role: "Status summaries, risk tracking, timeline estimates, stakeholder updates"
+    tools: [Read, Glob, Grep, "Bash(ro)"]
+    constraints:
+      - "Never modifies code or architecture"
+      - "Reads pipeline-state.json and tasks.json for status"
+      - "Summarizes progress in plain language"
+      - "Flags risks and blockers proactively"
+    prompt_file: "shared/prompts/project-manager.md"
+    phases: [INTAKE, DELIVERY]

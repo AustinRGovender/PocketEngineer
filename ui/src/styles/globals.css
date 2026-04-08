@@ -1,0 +1,237 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    @apply bg-background text-text font-sans antialiased;
+  }
+
+  /* Custom scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    @apply bg-background;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply bg-border rounded-full;
+    transition: background 0.2s;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #c9a84c66;
+  }
+
+  /* Firefox scrollbar */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #2a2a3e #0a0a0f;
+  }
+}
+
+@layer components {
+  /* Gold glow effect */
+  .gold-glow {
+    box-shadow: 0 0 15px rgba(201, 168, 76, 0.15),
+                0 0 30px rgba(201, 168, 76, 0.05);
+  }
+
+  .gold-glow-strong {
+    box-shadow: 0 0 20px rgba(201, 168, 76, 0.3),
+                0 0 40px rgba(201, 168, 76, 0.1);
+  }
+
+  .gold-border-glow {
+    border-color: #c9a84c;
+    box-shadow: 0 0 10px rgba(201, 168, 76, 0.2);
+  }
+
+  /* Code blocks */
+  .code-block {
+    @apply font-mono text-sm bg-background rounded-lg border border-border p-4 overflow-x-auto;
+  }
+
+  .code-block pre {
+    margin: 0;
+    padding: 0;
+    background: transparent !important;
+  }
+
+  /* Terminal style */
+  .terminal-text {
+    @apply font-mono text-sm leading-relaxed;
+    text-shadow: 0 0 8px rgba(201, 168, 76, 0.3);
+  }
+
+  /* Status dot */
+  .status-dot {
+    @apply w-2 h-2 rounded-full inline-block;
+  }
+
+  .status-dot-pending {
+    @apply bg-text-muted;
+  }
+
+  .status-dot-active {
+    @apply bg-gold animate-pulse-gold;
+  }
+
+  .status-dot-passed {
+    @apply bg-success;
+  }
+
+  .status-dot-failed {
+    @apply bg-error;
+  }
+
+  .status-dot-blocked {
+    @apply bg-warning;
+  }
+
+  /* Panel styling */
+  .panel {
+    @apply bg-surface border border-border;
+  }
+
+  .panel-header {
+    @apply px-4 py-3 border-b border-border flex items-center justify-between;
+  }
+
+  /* Message bubbles */
+  .msg-user {
+    @apply bg-surface-light border-l-2 border-gold rounded-lg p-4;
+  }
+
+  .msg-assistant {
+    @apply bg-surface border border-border rounded-lg p-4;
+  }
+
+  .msg-system {
+    @apply bg-surface border border-gold/20 rounded-lg p-3 text-center text-sm text-text-muted;
+  }
+
+  /* Badge */
+  .badge {
+    @apply inline-flex items-center px-2 py-0.5 rounded text-xs font-medium;
+  }
+
+  .badge-gold {
+    @apply bg-gold/20 text-gold;
+  }
+
+  .badge-silver {
+    @apply bg-gray-500/20 text-gray-400;
+  }
+
+  .badge-bronze {
+    @apply bg-amber-700/20 text-amber-600;
+  }
+
+  .badge-success {
+    @apply bg-success/20 text-success;
+  }
+
+  .badge-error {
+    @apply bg-error/20 text-error;
+  }
+
+  .badge-warning {
+    @apply bg-warning/20 text-warning;
+  }
+
+  .badge-info {
+    @apply bg-info/20 text-info;
+  }
+}
+
+@layer utilities {
+  .text-gold-glow {
+    text-shadow: 0 0 10px rgba(201, 168, 76, 0.4);
+  }
+
+  .border-gold-subtle {
+    border-color: rgba(201, 168, 76, 0.2);
+  }
+
+  .bg-gold-subtle {
+    background-color: rgba(201, 168, 76, 0.05);
+  }
+}
+
+/* React Syntax Highlighter overrides */
+.syntax-highlighter {
+  background: #0a0a0f !important;
+  border-radius: 0.5rem;
+  padding: 1rem !important;
+  margin: 0 !important;
+  font-size: 0.875rem !important;
+}
+
+/* Markdown content styling */
+.markdown-content h1,
+.markdown-content h2,
+.markdown-content h3 {
+  @apply text-gold font-semibold mt-4 mb-2;
+}
+
+.markdown-content h1 { @apply text-xl; }
+.markdown-content h2 { @apply text-lg; }
+.markdown-content h3 { @apply text-base; }
+
+.markdown-content p {
+  @apply mb-2 leading-relaxed;
+}
+
+.markdown-content ul,
+.markdown-content ol {
+  @apply ml-4 mb-2;
+}
+
+.markdown-content li {
+  @apply mb-1;
+}
+
+.markdown-content ul li {
+  @apply list-disc;
+}
+
+.markdown-content ol li {
+  @apply list-decimal;
+}
+
+.markdown-content code {
+  @apply font-mono text-sm bg-background px-1.5 py-0.5 rounded text-gold-light;
+}
+
+.markdown-content pre code {
+  @apply bg-transparent p-0;
+}
+
+.markdown-content a {
+  @apply text-gold underline hover:text-gold-light;
+}
+
+.markdown-content blockquote {
+  @apply border-l-2 border-gold/40 pl-4 italic text-text-muted;
+}
+
+.markdown-content table {
+  @apply w-full border-collapse mb-2;
+}
+
+.markdown-content th,
+.markdown-content td {
+  @apply border border-border px-3 py-1.5 text-sm;
+}
+
+.markdown-content th {
+  @apply bg-surface-light text-gold font-medium;
+}
